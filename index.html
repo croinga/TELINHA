@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telinha</title>
+<style>
+  /* Layout: palco de transmissões à esquerda (grade de telas), chat fixo à direita; empilha no celular. */
+  :root{
+    color-scheme: dark;
+    --bg:#13151a;
+    --panel:#1b1e25;
+    --line:#2d313c;
+    --fg:#eceef2;
+    --muted:#9ba1af;
+    --accent:#ff5b3a;
+    --accent-ink:#1c0a05;
+    --link:#ffb09f;
+    --good:#4cc38a;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  [hidden]{display:none!important}
+  body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--sans);min-height:100vh;padding:0 16px 32px}
+  .shell{max-width:1400px;margin:0 auto}
+  .narrow{max-width:460px;margin:0 auto}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:18px 0}
+  .brand{display:inline-flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.25rem;letter-spacing:-.01em;color:var(--fg);text-decoration:none}
+  .dot{width:.7rem;height:.7rem;border-radius:50%;background:var(--accent)}
+  @media (prefers-reduced-motion:no-preference){
+    .dot{animation:pulse 2s ease-out infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,91,58,.6)}70%{box-shadow:0 0 0 .6rem rgba(255,91,58,0)}100%{box-shadow:0 0 0 0 rgba(255,91,58,0)}}
+  }
+
+  h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.1;letter-spacing:-.02em;margin:.5rem 0 .75rem;text-wrap:balance}
+  h2{font-size:1rem;margin:0}
+  .lead{color:var(--muted);margin:0 0 1.75rem}
+  .field{margin-bottom:1rem}
+  label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:.35rem}
+  .hint{display:block;font-size:.8rem;color:var(--muted);margin-top:.35rem}
+  input[type=text],input[type=password],select{
+    font:inherit;color:var(--fg);background:var(--panel);
+    border:1px solid var(--line);border-radius:8px;padding:.65em .8em;width:100%;
+  }
+  select{width:auto;max-width:100%}
+  .btn{font:inherit;font-weight:600;padding:.65em 1.1em;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+  .btn:hover{border-color:#464c5c}
+  .btn:disabled{opacity:.6;cursor:default}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover:not(:disabled){filter:brightness(1.08)}
+  .btn.stop{border-color:#6b2a20;color:#ff9b87}
+  .btn.stop:hover{background:#2a1713}
+  .btn:focus-visible,input:focus-visible,select:focus-visible,.tbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .msg{margin:1rem 0 0;color:#ffb4a3}
+  .note{color:var(--muted);font-size:.9rem;margin:0}
+  footer.small{margin-top:2.5rem;color:var(--muted);font-size:.85rem}
+
+  /* Sala */
+  .room{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+  .main{display:grid;gap:1rem;min-width:0}
+  .toolbar{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+  .people{display:flex;flex-wrap:wrap;gap:.5rem}
+  .chip{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .7rem;border:1px solid var(--line);border-radius:999px;font-size:.9rem;background:var(--panel)}
+  .live{width:.5rem;height:.5rem;border-radius:50%;background:var(--accent)}
+  .count{color:var(--muted);font-size:.9rem}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+  .tile{position:relative;margin:0;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;min-width:0}
+  .tile video{width:100%;height:100%;object-fit:contain;display:block}
+  .tile:fullscreen{aspect-ratio:auto;border-radius:0}
+  .tile figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.5rem .75rem;background:linear-gradient(transparent,rgba(0,0,0,.75));font-size:.9rem}
+  .tile-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tile-btns{display:flex;gap:.4rem;flex-shrink:0}
+  .tbtn{font:inherit;font-size:.8rem;font-weight:600;padding:.3em .7em;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:rgba(20,22,28,.7);color:var(--fg);cursor:pointer}
+  .tbtn:hover{background:rgba(40,44,54,.9)}
+  .empty{border:1px dashed var(--line);border-radius:10px;padding:2.5rem 1rem;text-align:center;color:var(--muted)}
+
+  .chat{position:sticky;top:12px;display:flex;flex-direction:column;height:calc(100vh - 90px);min-height:360px;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}
+  .chat h2{padding:12px 14px;border-bottom:1px solid var(--line)}
+  #log{list-style:none;margin:0;padding:12px 14px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px}
+  #log .sys{color:var(--muted);font-size:.85rem}
+  .msg-head{display:flex;gap:.5rem;align-items:baseline;font-size:.85rem}
+  .who{font-weight:700}
+  .who.me{color:var(--accent)}
+  .msg-head time{color:var(--muted);font-size:.75rem}
+  .msg-body{overflow-wrap:anywhere;white-space:pre-wrap}
+  .msg-body a{color:var(--link)}
+  #chat-form{display:flex;gap:.5rem;padding:10px;border-top:1px solid var(--line)}
+  #chat-form input{flex:1;min-width:0}
+
+  @media (max-width:900px){
+    .room{grid-template-columns:minmax(0,1fr)}
+    .chat{position:static;height:420px}
+  }
+</style>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+
+<!-- Entrada -->
+<div id="view-join" class="narrow">
+  <header class="top"><span class="brand"><span class="dot"></span>Telinha</span></header>
+  <h1>A sala dos amigos.</h1>
+  <p class="lead">Coloque seu nome e a senha da sala. Lá dentro, qualquer um pode transmitir a tela e todo mundo conversa no chat.</p>
+  <form id="join-form">
+    <div class="field">
+      <label for="name">Seu nome</label>
+      <input id="name" type="text" maxlength="24" autocomplete="nickname" required>
+    </div>
+    <div class="field">
+      <label for="pass">Senha da sala</label>
+      <input id="pass" type="password" autocomplete="current-password" required>
+      <span class="hint">Todos usam a mesma senha. Quem não souber não encontra a sala.</span>
+    </div>
+    <button class="btn primary" type="submit" id="btn-join">Entrar na sala</button>
+  </form>
+  <p class="msg" id="join-msg" role="status" hidden></p>
+  <footer class="small">A imagem vai direto de um navegador para o outro (WebRTC). O servidor público do PeerJS só ajuda a vocês se encontrarem.</footer>
+</div>
+
+<!-- Sala -->
+<div id="view-room" class="shell" hidden>
+  <header class="top">
+    <span class="brand"><span class="dot"></span>Telinha</span>
+    <div class="toolbar">
+      <span class="count" id="people-count"></span>
+      <button class="btn" id="btn-leave" type="button">Sair</button>
+    </div>
+  </header>
+
+  <div class="room">
+    <section class="main">
+      <div class="toolbar">
+        <button class="btn primary" id="btn-share" type="button">Transmitir minha tela</button>
+        <label class="sr" for="preset">Qualidade da transmissão</label>
+        <select id="preset"></select>
+        <span class="note" id="share-info" role="status"></span>
+      </div>
+      <p class="note" id="audio-note" hidden>Sua transmissão está sem áudio. Para enviar o som, marque a opção de compartilhar áudio na janela em que você escolhe a tela (no Chrome isso vale para abas e, no Windows, para a tela inteira).</p>
+      <div class="people" id="people"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="empty" id="empty">Ninguém está transmitindo agora. Clique em <strong>Transmitir minha tela</strong> para começar.</div>
+    </section>
+
+    <aside class="chat">
+      <h2>Chat</h2>
+      <ol id="log" aria-live="polite"></ol>
+      <form id="chat-form" autocomplete="off">
+        <label class="sr" for="chat-input">Mensagem</label>
+        <input id="chat-input" type="text" maxlength="500" placeholder="Escreva uma mensagem">
+        <button class="btn primary" type="submit">Enviar</button>
+      </form>
+    </aside>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const PEER_PREFIX = 'telinha-'; // pode trocar; a senha da sala é o que realmente separa a sua sala das outras
+const MAX_SLOTS = 8;            // número máximo de pessoas na sala
+const BASE_TITLE = 'Telinha';
+
+const PRESETS = {
+  jogo:        { label: 'Jogo, fluido (60 fps, 6 Mbps)',            fps: 60, kbps: 6000, hint: 'motion' },
+  equilibrado: { label: 'Equilibrado (30 fps, 3 Mbps)',             fps: 30, kbps: 3000, hint: 'motion' },
+  leve:        { label: 'Leve, internet fraca (30 fps, 1,5 Mbps)',  fps: 30, kbps: 1500, hint: 'motion' },
+  nitido:      { label: 'Texto e slides, nítido (15 fps, 2 Mbps)',  fps: 15, kbps: 2000, hint: 'detail' },
+};
+
+const $ = id => document.getElementById(id);
+
+/* ------------------------------ utilidades ------------------------------ */
+
+// Hash simples e determinístico (igual em qualquer navegador) para transformar a senha em código de sala.
+function cyrb53(str, seed = 0) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+function cleanName(s) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+function hhmm() { return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+function idFor(key, slot) { return PEER_PREFIX + key + '-' + slot; }
+function slotOf(id) { return parseInt(id.slice(id.lastIndexOf('-') + 1), 10); }
+
+function show(view) {
+  $('view-join').hidden = view !== 'join';
+  $('view-room').hidden = view !== 'room';
+}
+function joinMsg(text) {
+  const el = $('join-msg');
+  el.textContent = text || '';
+  el.hidden = !text;
+}
+
+/* ------------------------------- estado --------------------------------- */
+
+let me = null;                // { peer, slot, name, key }
+const peers = new Map();      // id -> { id, slot, conn, name, sharing, announced }
+const pending = new Map();    // id -> { conn, timer }  (conexões que estou tentando abrir)
+const outCalls = new Map();   // id -> chamada com a minha tela
+const tiles = new Map();      // 'me' ou id -> { el, video, nameEl, soundBtn, call, started }
+let shareStream = null;
+let scanTimer = null;
+
+for (const [key, p] of Object.entries(PRESETS)) {
+  const o = document.createElement('option');
+  o.value = key;
+  o.textContent = p.label;
+  if (key === 'equilibrado') o.selected = true;
+  $('preset').append(o);
+}
+
+/* -------------------------------- chat ---------------------------------- */
+
+let unread = 0;
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { unread = 0; document.title = BASE_TITLE; }
+});
+
+function linkify(el, text) {
+  const re = /(https?:\/\/[^\s<>"']+)/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) el.append(document.createTextNode(text.slice(last, m.index)));
+    const a = document.createElement('a');
+    a.href = m[1];
+    a.textContent = m[1];
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    el.append(a);
+    last = m.index + m[1].length;
+  }
+  if (last < text.length) el.append(document.createTextNode(text.slice(last)));
+}
+
+function pushLine(li, mine) {
+  const log = $('log');
+  const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  log.append(li);
+  while (log.children.length > 300) log.firstChild.remove();
+  if (nearBottom || mine) log.scrollTop = log.scrollHeight;
+}
+function sys(text) {
+  const li = document.createElement('li');
+  li.className = 'sys';
+  li.textContent = text;
+  pushLine(li, false);
+}
+function chatLine(who, text, mine) {
+  const li = document.createElement('li');
+  const head = document.createElement('div');
+  head.className = 'msg-head';
+  const n = document.createElement('span');
+  n.className = 'who' + (mine ? ' me' : '');
+  n.textContent = who;
+  const t = document.createElement('time');
+  t.textContent = hhmm();
+  head.append(n, t);
+  const body = document.createElement('div');
+  body.className = 'msg-body';
+  linkify(body, text);
+  li.append(head, body);
+  pushLine(li, mine);
+  if (!mine && document.hidden) {
+    unread++;
+    document.title = '(' + unread + ') ' + BASE_TITLE;
+  }
+}
+
+$('chat-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const input = $('chat-input');
+  const text = input.value.trim().slice(0, 500);
+  if (!text || !me) return;
+  input.value = '';
+  chatLine(me.name, text, true);
+  broadcast({ t: 'chat', text });
+});
+
+/* ------------------------------ rede (malha) ----------------------------- */
+/*
+  Cada pessoa ocupa uma "vaga" fixa (1..MAX_SLOTS) com ID previsível, derivado da senha da sala.
+  Quem entra ocupa a primeira vaga livre e tenta se conectar a todas as outras vagas.
+  Depois de conectados, os dados (chat) e as telas trafegam direto entre os navegadores.
+*/
+
+function claimSlot(key) {
+  return new Promise((resolve, reject) => {
+    let n = 1;
+    const tryNext = () => {
+      if (n > MAX_SLOTS) { reject(new Error('full')); return; }
+      const slot = n++;
+      const peer = new Peer(idFor(key, slot));
+      const timer = setTimeout(() => { peer.destroy(); reject(new Error('timeout')); }, 15000);
+      const onErr = err => {
+        clearTimeout(timer);
+        peer.destroy();
+        if (err.type === 'unavailable-id') tryNext(); else reject(err);
+      };
+      peer.on('error', onErr);
+      peer.once('open', () => {
+        clearTimeout(timer);
+        peer.off('error', onErr);
+        resolve({ peer, slot });
+      });
+    };
+    tryNext();
+  });
+}
+
+function broadcast(msg) {
+  for (const e of peers.values()) {
+    if (e.conn && e.conn.open) e.conn.send(msg);
+  }
+}
+
+function connectTo(slot) {
+  if (!me || slot === me.slot) return;
+  const id = idFor(me.key, slot);
+  if (peers.has(id) || pending.has(id)) return;
+  const conn = me.peer.connect(id, { reliable: true });
+  if (!conn) return;
+  const timer = setTimeout(() => {
+    pending.delete(id);
+    if (!conn.open) conn.close();
+  }, 12000);
+  pending.set(id, { conn, timer });
+  conn.on('open', () => {
+    clearTimeout(timer);
+    pending.delete(id);
+    adopt(conn, true);
+  });
+  conn.on('error', () => { clearTimeout(timer); pending.delete(id); });
+}
+
+function scan() {
+  if (!me) return;
+  for (let s = 1; s <= MAX_SLOTS; s++) connectTo(s);
+}
+
+// Registra uma conexão aberta. Se duas pessoas se conectarem uma à outra ao mesmo tempo,
+// vale a conexão iniciada pela vaga de número menor, e as duas pontas escolhem a mesma.
+function adopt(conn, outgoing) {
+  const id = conn.peer;
+  const theirSlot = slotOf(id);
+  const keepOutgoing = me.slot < theirSlot;
+  const isKeeper = outgoing === keepOutgoing;
+  let entry = peers.get(id);
+
+  if (entry && entry.conn !== conn && entry.conn.open) {
+    if (!isKeeper) { conn.close(); return; }
+    const old = entry.conn;
+    entry.conn = conn;
+    old.close();
+  } else if (!entry) {
+    entry = { id, slot: theirSlot, conn, name: '', sharing: false, announced: false };
+    peers.set(id, entry);
+  } else {
+    entry.conn = conn;
+  }
+
+  conn.on('data', d => {
+    const e = peers.get(id);
+    if (e && e.conn === conn) onData(e, d);
+  });
+  conn.on('close', () => {
+    const e = peers.get(id);
+    if (!e || e.conn !== conn) return;
+    // espera um instante: pode ser só a troca de uma conexão duplicada
+    setTimeout(() => {
+      const e2 = peers.get(id);
+      if (e2 && e2.conn === conn) dropPeer(id);
+    }, 1500);
+  });
+
+  conn.send({ t: 'hello', name: me.name, sharing: !!shareStream });
+  if (shareStream) callPeer(entry);
+}
+
+function onData(entry, d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'hello') {
+    const first = !entry.announced;
+    entry.name = cleanName(d.name) || ('Amigo ' + entry.slot);
+    entry.sharing = !!d.sharing;
+    entry.announced = true;
+    if (first) sys(entry.name + ' entrou na sala.');
+    refreshTileLabel(entry.id);
+    renderPeople();
+  } else if (d.t === 'chat') {
+    if (typeof d.text === 'string' && d.text.trim()) {
+      chatLine(entry.name || 'Alguém', d.text.slice(0, 500), false);
+    }
+  } else if (d.t === 'share') {
+    const on = !!d.on;
+    if (on === entry.sharing) return;
+    entry.sharing = on;
+    sys((entry.name || 'Alguém') + (on ? ' começou a transmitir.' : ' parou de transmitir.'));
+    if (!on) removeTile(entry.id);
+    renderPeople();
+  } else if (d.t === 'bye') {
+    dropPeer(entry.id);
+  }
+}
+
+function dropPeer(id) {
+  const e = peers.get(id);
+  if (!e) return;
+  peers.delete(id);
+  const call = outCalls.get(id);
+  if (call) { call.close(); outCalls.delete(id); }
+  removeTile(id);
+  try { e.conn.close(); } catch {}
+  if (e.announced) sys((e.name || 'Alguém') + ' saiu da sala.');
+  renderPeople();
+  updateShareUi();
+}
+
+function onPeerError(err) {
+  if (err.type === 'peer-unavailable') {
+    const m = /peer\s+(\S+)\s*$/.exec(err.message || '');
+    if (m && pending.has(m[1])) {
+      const p = pending.get(m[1]);
+      clearTimeout(p.timer);
+      try { p.conn.close(); } catch {}
+      pending.delete(m[1]);
+    }
+    return;
+  }
+  if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) {
+    sys('Problema de conexão com o servidor de salas. Tentando reconectar…');
+    return;
+  }
+  console.warn('PeerJS:', err);
+}
+
+/* --------------------------- entrar e sair da sala ----------------------- */
+
+async function enterRoom(name, pass) {
+  const key = cyrb53('telinha:' + pass).toString(36);
+  const { peer, slot } = await claimSlot(key);
+  me = { peer, slot, name, key };
+
+  peer.on('connection', conn => { conn.on('open', () => adopt(conn, false)); });
+  peer.on('call', onCall);
+  peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+  peer.on('error', onPeerError);
+
+  $('log').replaceChildren();
+  sys('Você entrou como ' + name + '.');
+  sys('O chat não guarda histórico: quem entra depois não vê o que foi dito antes.');
+  show('room');
+  renderPeople();
+  updateShareUi();
+  updateEmpty();
+  scan();
+  scanTimer = setInterval(scan, 20000);
+}
+
+function leaveRoom(msg) {
+  stopShare(false);
+  clearInterval(scanTimer);
+  scanTimer = null;
+  if (me) {
+    for (const p of pending.values()) { clearTimeout(p.timer); try { p.conn.close(); } catch {} }
+    pending.clear();
+    for (const e of peers.values()) { try { e.conn.close(); } catch {} }
+    peers.clear();
+    for (const key of [...tiles.keys()]) removeTile(key);
+    me.peer.destroy();
+    me = null;
+  }
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  document.title = BASE_TITLE;
+  show('join');
+  joinMsg(msg || '');
+}
+
+window.addEventListener('pagehide', () => {
+  if (!me) return;
+  broadcast({ t: 'bye' });
+  me.peer.destroy();
+});
+
+function explain(err) {
+  if (err && err.message === 'full') return 'A sala está cheia (' + MAX_SLOTS + ' pessoas).';
+  if (err && (err.message === 'timeout' || ['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type))) {
+    return 'Não consegui falar com o servidor de salas. Verifique a internet e tente de novo.';
+  }
+  return 'Erro ao entrar (' + ((err && (err.type || err.message)) || 'desconhecido') + ').';
+}
+
+$('join-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  joinMsg('');
+  if (typeof Peer === 'undefined') {
+    joinMsg('Não consegui carregar a biblioteca de conexão (PeerJS). Verifique a internet e recarregue a página.');
+    return;
+  }
+  const name = cleanName($('name').value);
+  const pass = $('pass').value.trim().toLowerCase();
+  if (!name || !pass) { joinMsg('Preencha o seu nome e a senha da sala.'); return; }
+  try { localStorage.setItem('telinha:nome', name); } catch {}
+  const btn = $('btn-join');
+  btn.disabled = true;
+  btn.textContent = 'Entrando…';
+  try {
+    await enterRoom(name, pass);
+  } catch (err) {
+    joinMsg(explain(err));
+  }
+  btn.disabled = false;
+  btn.textContent = 'Entrar na sala';
+});
+$('btn-leave').addEventListener('click', () => leaveRoom(''));
+
+try { $('name').value = localStorage.getItem('telinha:nome') || ''; } catch {}
+
+/* ------------------------------ pessoas na tela --------------------------- */
+
+function renderPeople() {
+  if (!me) return;
+  const box = $('people');
+  box.replaceChildren();
+  const add = (label, sharing) => {
+    const c = document.createElement('span');
+    c.className = 'chip';
+    if (sharing) {
+      const d = document.createElement('span');
+      d.className = 'live';
+      d.title = 'Transmitindo';
+      c.append(d);
+    }
+    c.append(document.createTextNode(label));
+    box.append(c);
+  };
+  add(me.name + ' (você)', !!shareStream);
+  const others = [...peers.values()].filter(e => e.announced).sort((a, b) => a.slot - b.slot);
+  for (const e of others) add(e.name || 'Alguém', e.sharing);
+  const n = 1 + others.length;
+  $('people-count').textContent = n === 1 ? 'Só você na sala' : n + ' pessoas na sala';
+}
+
+/* -------------------------------- telas ----------------------------------- */
+
+function updateEmpty() { $('empty').hidden = tiles.size > 0; }
+
+function updateSound(t) {
+  if (t.soundBtn) t.soundBtn.textContent = t.video.muted ? 'Ativar som' : 'Silenciar';
+}
+
+function makeTile(key) {
+  const el = document.createElement('figure');
+  el.className = 'tile';
+  const video = document.createElement('video');
+  video.autoplay = true;
+  video.playsInline = true;
+  const cap = document.createElement('figcaption');
+  const nameEl = document.createElement('span');
+  nameEl.className = 'tile-name';
+  const btns = document.createElement('div');
+  btns.className = 'tile-btns';
+  const t = { el, video, nameEl, soundBtn: null, call: null, started: false };
+
+  if (key === 'me') {
+    video.muted = true; // evita eco da própria transmissão
+  } else {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tbtn';
+    b.addEventListener('click', () => {
+      video.muted = !video.muted;
+      updateSound(t);
+      if (!video.muted) video.play().catch(() => {});
+    });
+    t.soundBtn = b;
+    btns.append(b);
+  }
+  const f = document.createElement('button');
+  f.type = 'button';
+  f.className = 'tbtn';
+  f.textContent = 'Tela cheia';
+  f.addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  });
+  btns.append(f);
+
+  cap.append(nameEl, btns);
+  el.append(video, cap);
+  return t;
+}
+
+function refreshTileLabel(key) {
+  const t = tiles.get(key);
+  if (!t) return;
+  if (key === 'me') { t.nameEl.textContent = 'Você'; return; }
+  const e = peers.get(key);
+  t.nameEl.textContent = (e && e.name) || 'Alguém';
+}
+
+function addTile(key, stream, call) {
+  let t = tiles.get(key);
+  if (!t) {
+    t = makeTile(key);
+    tiles.set(key, t);
+    $('tiles').append(t.el);
+  }
+  t.call = call || null;
+  if (t.video.srcObject !== stream) t.video.srcObject = stream;
+  refreshTileLabel(key);
+  if (key === 'me') {
+    t.video.play().catch(() => {});
+  } else if (!t.started) {
+    t.started = true;
+    t.video.muted = false;
+    t.video.play().then(() => updateSound(t)).catch(() => {
+      t.video.muted = true; // o navegador bloqueou o som automático: começa mudo
+      t.video.play().catch(() => {});
+      updateSound(t);
+    });
+  } else {
+    t.video.play().catch(() => {});
+  }
+  updateSound(t);
+  updateEmpty();
+}
+
+function removeTile(key, call) {
+  const t = tiles.get(key);
+  if (!t) return;
+  if (call && t.call !== call) return;
+  t.video.srcObject = null;
+  t.el.remove();
+  tiles.delete(key);
+  updateEmpty();
+}
+
+// Alguém começou a me enviar a tela dele.
+function onCall(call) {
+  call.answer();
+  call.on('stream', stream => addTile(call.peer, stream, call));
+  call.on('close', () => removeTile(call.peer, call));
+  call.on('error', () => removeTile(call.peer, call));
+}
+
+/* ------------------------------ transmitir -------------------------------- */
+
+function callPeer(entry) {
+  if (!shareStream || !me || outCalls.has(entry.id)) return;
+  const call = me.peer.call(entry.id, shareStream);
+  if (!call) return;
+  outCalls.set(entry.id, call);
+  const forget = () => {
+    if (outCalls.get(entry.id) === call) { outCalls.delete(entry.id); updateShareUi(); }
+  };
+  call.on('close', forget);
+  call.on('error', forget);
+  const pc = call.peerConnection;
+  if (pc) {
+    pc.addEventListener('connectionstatechange', () => {
+      if (pc.connectionState === 'connected') applyBitrate(call);
+    });
+  }
+  updateShareUi();
+}
+
+async function applyBitrate(call) {
+  const pc = call.peerConnection;
+  if (!pc) return;
+  const kbps = PRESETS[$('preset').value].kbps;
+  for (const sender of pc.getSenders()) {
+    if (!sender.track || sender.track.kind !== 'video') continue;
+    try {
+      const params = sender.getParameters();
+      if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+      params.encodings[0].maxBitrate = kbps * 1000;
+      await sender.setParameters(params);
+    } catch (e) { console.warn('Não deu para ajustar a taxa de bits', e); }
+  }
+}
+
+async function applyPreset() {
+  const p = PRESETS[$('preset').value];
+  const track = shareStream && shareStream.getVideoTracks()[0];
+  if (track) {
+    try { track.contentHint = p.hint; } catch {}
+    try { await track.applyConstraints({ frameRate: { ideal: p.fps, max: p.fps } }); } catch {}
+    for (const call of outCalls.values()) applyBitrate(call);
+  }
+  updateShareUi();
+}
+
+function updateShareUi() {
+  const on = !!shareStream;
+  const btn = $('btn-share');
+  btn.textContent = on ? 'Parar transmissão' : 'Transmitir minha tela';
+  btn.classList.toggle('primary', !on);
+  btn.classList.toggle('stop', on);
+  const info = $('share-info');
+  if (!on) { info.textContent = ''; return; }
+  const n = outCalls.size;
+  const mbps = (n * PRESETS[$('preset').value].kbps / 1000).toFixed(1).replace('.', ',');
+  info.textContent = n === 0
+    ? 'Transmitindo. Ninguém para receber ainda.'
+    : 'Enviando para ' + n + (n === 1 ? ' pessoa' : ' pessoas') + ' (cerca de ' + mbps + ' Mbps de upload).';
+}
+
+async function startShare() {
+  if (shareStream || !me) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+    sys('Este navegador não permite transmitir a tela (celulares geralmente não permitem). Você ainda pode assistir.');
+    return;
+  }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: { ideal: 60 }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: true,
+    });
+  } catch (e) {
+    if (e && e.name !== 'NotAllowedError') sys('Não consegui capturar a tela (' + e.name + ').');
+    return;
+  }
+  shareStream = stream;
+  stream.getVideoTracks()[0].addEventListener('ended', () => stopShare(true));
+  $('audio-note').hidden = stream.getAudioTracks().length > 0;
+  addTile('me', stream, null);
+  sys('Você começou a transmitir.');
+  renderPeople();
+  broadcast({ t: 'share', on: true });
+  for (const e of peers.values()) callPeer(e);
+  await applyPreset();
+}
+
+function stopShare(announce) {
+  if (!shareStream) return;
+  for (const c of outCalls.values()) c.close();
+  outCalls.clear();
+  shareStream.getTracks().forEach(t => t.stop());
+  shareStream = null;
+  removeTile('me');
+  $('audio-note').hidden = true;
+  if (announce && me) {
+    broadcast({ t: 'share', on: false });
+    sys('Você parou de transmitir.');
+    renderPeople();
+  }
+  updateShareUi();
+}
+
+$('btn-share').addEventListener('click', () => {
+  if (shareStream) stopShare(true); else startShare();
+});
+$('preset').addEventListener('change', applyPreset);
+</script>
+</body>
+</html>
