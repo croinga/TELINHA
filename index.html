@@ -179,8 +179,42 @@
   .reply-bar:not([hidden]) + #chat-form{border-top:0}
   #chat-form input{flex:1;min-width:0}
 
+  /* status das pessoas: coluna à esquerda em telas largas, faixa em cima nas menores */
+  .room{grid-template-areas:"status status" "main chat"}
+  .room > .main{grid-area:main}
+  .room > .chat{grid-area:chat}
+  .status-col{grid-area:status;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;min-width:0}
+  .status-list{display:contents}
+  .scard{display:grid;gap:6px;width:240px;max-width:100%;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 6px 16px rgba(0,0,0,.18);min-width:0}
+  .scard-head{display:flex;align-items:center;gap:.5rem;min-width:0}
+  .scard-head .avatar.icon{margin-left:0}
+  .sname{font-weight:800;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+  .stext{margin:0;font-size:1rem;line-height:1.4;overflow-wrap:anywhere}
+  .sedit{font:inherit;font-size:.75rem;font-weight:700;padding:.15em .55em;border-radius:6px;border:1px solid var(--line);background:var(--panel-2);color:var(--muted);cursor:pointer}
+  .sedit:hover{color:var(--fg)}
+  .status-btn{font:inherit;font-weight:700;font-size:.9rem;padding:.5em .9em;border-radius:999px;border:1px dashed var(--muted);background:var(--panel);color:var(--fg);cursor:pointer}
+  .status-btn:hover{border-style:solid;border-color:var(--accent)}
+  .status-btn:focus-visible,.sedit:focus-visible,.semo:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .status-editor{display:grid;gap:8px;width:280px;max-width:100%;padding:12px;background:var(--panel);border:1px solid var(--accent);border-radius:var(--radius);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+  .status-editor label{margin:0}
+  .semojis{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+  .semo{display:grid;place-items:center;aspect-ratio:1;font-size:1.15rem;line-height:1;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);cursor:pointer}
+  .semo:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .status-editor .row{display:flex;flex-wrap:wrap;gap:6px}
+  .status-editor .btn{padding:.45em .8em;font-size:.85rem}
+  .scount{font-size:.75rem;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  [data-skin="mayara"] .sname{filter:brightness(.55) saturate(1.4)}
+  [data-skin="mayara"] .scard{background:#fff;border:2px solid #d6efcc;box-shadow:0 8px 20px rgba(47,174,91,.15)}
+  [data-skin="davs"] .scard{background:linear-gradient(#22100f,#190909);border-color:#6b2a22;box-shadow:inset 0 0 0 3px #190909,inset 0 0 0 4px rgba(226,178,90,.3),0 8px 20px rgba(0,0,0,.5)}
+  [data-skin="glam"] .scard{border-color:rgba(255,255,255,.14);box-shadow:0 0 0 1px rgba(212,60,255,.25),0 12px 30px rgba(0,0,0,.5);backdrop-filter:blur(6px)}
+  @media (min-width:1500px){
+    .shell{max-width:1840px}
+    .room{grid-template-columns:250px minmax(0,1fr) 340px;grid-template-areas:"status main chat"}
+    .status-col{flex-direction:column;flex-wrap:nowrap;position:sticky;top:12px;max-height:calc(100vh - 90px);overflow-y:auto;padding:2px}
+    .scard,.status-editor{width:100%}
+  }
   @media (max-width:900px){
-    .room{grid-template-columns:minmax(0,1fr)}
+    .room{grid-template-columns:minmax(0,1fr);grid-template-areas:"status" "main" "chat"}
     .chat{position:static;height:420px}
   }
   @media (max-width:520px){
@@ -298,6 +332,73 @@
   [data-skin="glam"] .who.me{color:#ff7ae6}
   [data-skin="glam"] .quote{border-left-color:#ff4fd8}
   [data-skin="glam"] .passval{color:#ff7ae6}
+  /* ============================ CroingUNO ============================ */
+  .btn.hot{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .uno{display:grid;gap:12px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-width:0}
+  .uno-top{display:flex;align-items:center;gap:.75rem}
+  .uno-title{margin:0;font-family:var(--display);font-size:1.35rem;font-weight:800;letter-spacing:-.01em}
+  .uno-title::before{content:"🃏 "}
+  .uno-status{flex:1;min-width:0;color:var(--muted);font-weight:600}
+  .uno-status.hot{color:var(--accent);font-weight:800}
+  .uno-help{color:var(--muted);font-size:.9rem;margin:0}
+  .uno-help.center,.uno-row.center{justify-content:center;text-align:center}
+  .uno-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+  .uopp{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.45rem .75rem;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);min-width:0}
+  .uopp.turn{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .uopp.win{border-color:#f0b912;box-shadow:inset 0 0 0 1px #f0b912}
+  .uname{font-weight:700;overflow-wrap:anywhere}
+  .umini{display:inline-flex;padding-left:5px}
+  .umini i{width:11px;height:16px;margin-left:-5px;border-radius:3px;background:linear-gradient(135deg,#3a3052,#15131c);border:1px solid rgba(255,255,255,.7)}
+  .cnt{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ubadge{font-size:.72rem;font-weight:800;padding:.12rem .5rem;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+  .btn.catch{padding:.25em .7em;font-size:.8rem;border-color:#e5484d;color:#e5484d}
+  .ulog{margin:0;text-align:center;font-weight:600;min-height:1.4em;overflow-wrap:anywhere}
+  .uwin{margin:0;text-align:center;font-family:var(--display);font-size:1.6rem;font-weight:800}
+  .utable{display:flex;align-items:center;justify-content:center;gap:clamp(14px,4vw,40px);flex-wrap:wrap;padding:16px;border-radius:14px;
+    background:radial-gradient(ellipse at center,rgba(127,127,127,.16),transparent 70%)}
+  .utable .ucard{--cw:84px}
+  .ustack{display:grid;justify-items:center;gap:6px}
+  .uinfo{display:grid;gap:6px;justify-items:start}
+  .ucolor{display:inline-flex;align-items:center;gap:.45rem;font-weight:800}
+  .ucolor i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+  /* cartas (visual próprio do CroingUNO) */
+  .ucard{--cw:70px;position:relative;flex:0 0 auto;display:grid;place-items:center;width:var(--cw);height:calc(var(--cw) * 1.45);padding:0;
+    border-radius:calc(var(--cw) * .14);border:3px solid #fff;background:var(--cc);color:#fff;font-family:var(--display);
+    box-shadow:0 4px 10px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}
+  .ucard::before{content:"";position:absolute;inset:5px;border-radius:calc(var(--cw) * .09);
+    background:repeating-linear-gradient(135deg,rgba(255,255,255,.13) 0 6px,transparent 6px 12px)}
+  .c-r{--cc:#e5484d}.c-y{--cc:#f0b912}.c-g{--cc:#2f9e62}.c-b{--cc:#3478f6}.c-w{--cc:#1c1a24}
+  .uc-mid{position:relative;font-size:calc(var(--cw) * .48);font-weight:800;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .uc-over{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cw) * .36);text-shadow:0 2px 3px rgba(0,0,0,.7)}
+  .uc-corner{position:absolute;font-size:calc(var(--cw) * .18);font-weight:800;line-height:1;text-shadow:0 1px 0 rgba(0,0,0,.45)}
+  .uc-corner.tl{top:7px;left:8px}
+  .uc-corner.br{right:8px;bottom:7px;transform:rotate(180deg)}
+  .uc-quad{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:3px;width:calc(var(--cw) * .46);height:calc(var(--cw) * .46);transform:rotate(45deg)}
+  .uc-quad span{border-radius:3px}
+  .uc-quad span:nth-child(1){background:#e5484d}.uc-quad span:nth-child(2){background:#f0b912}
+  .uc-quad span:nth-child(3){background:#3478f6}.uc-quad span:nth-child(4){background:#2f9e62}
+  .ucard.back{background:linear-gradient(135deg,#3a2f5c,#141219)}
+  .uc-brand{position:relative;display:grid;justify-items:center;transform:rotate(-18deg);line-height:.95;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+  .uc-brand b:first-child{font-size:calc(var(--cw) * .2);color:#fff}
+  .uc-brand b:last-child{font-size:calc(var(--cw) * .32);color:#f0b912;letter-spacing:.02em}
+  button.ucard{font:inherit;font-family:var(--display);cursor:default}
+  button.ucard.pile:not(:disabled){cursor:pointer;box-shadow:0 0 0 3px var(--accent),0 6px 16px rgba(0,0,0,.4)}
+  button.ucard.pile:not(:disabled):hover{transform:translateY(-3px)}
+  button.ucard:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .uhand{display:flex;gap:6px;overflow-x:auto;padding:16px 6px 8px;justify-content:safe center;min-width:0}
+  .uhand .ucard{transition:transform .12s,opacity .12s}
+  .uhand.myturn .ucard:not(.ok){opacity:.45}
+  .uhand.myturn .ucard.ok{transform:translateY(-10px);cursor:pointer;box-shadow:0 0 0 3px var(--accent),0 10px 18px rgba(0,0,0,.4)}
+  .uhand.myturn .ucard.ok:hover{transform:translateY(-16px)}
+  .uhand .ucard.picking{transform:translateY(-16px);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--accent)}
+  .upick{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center}
+  .ucolorbtn{font:inherit;font-weight:800;padding:.6em 1.1em;border:2px solid #fff;border-radius:12px;background:var(--cc);color:#fff;cursor:pointer;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+  .ucolorbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .btn.shout{font-weight:900;letter-spacing:.03em}
+  .btn.ghost{background:transparent}
+  @media (max-width:600px){ .uhand .ucard{--cw:56px} .utable .ucard{--cw:66px} }
+  @media (prefers-reduced-motion:reduce){ .uhand .ucard{transition:none} }
+
   /* títulos em maiúsculas ficam numa linha só na tela de entrada e no celular */
   [data-skin="davs"] .narrow .brand,[data-skin="glam"] .narrow .brand{font-size:1.5rem;white-space:nowrap}
   @media (max-width:520px){
@@ -346,6 +447,21 @@
   </header>
 
   <div class="room">
+    <aside class="status-col" aria-label="Status das pessoas">
+      <button type="button" class="status-btn" id="status-btn" aria-expanded="false" aria-controls="status-editor">＋ Definir meu status</button>
+      <form class="status-editor" id="status-editor" autocomplete="off" hidden>
+        <label for="status-input">Como você está?</label>
+        <input id="status-input" type="text" maxlength="80" placeholder="Ex.: jogando LoL, volto já">
+        <div class="scount" id="status-count">0/80</div>
+        <div class="semojis" id="status-emojis" role="group" aria-label="Adicionar emoji ao status"></div>
+        <div class="row">
+          <button type="submit" class="btn primary">Salvar</button>
+          <button type="button" class="btn" id="status-clear">Limpar status</button>
+          <button type="button" class="btn" id="status-cancel">Cancelar</button>
+        </div>
+      </form>
+      <div class="status-list" id="status-list"></div>
+    </aside>
     <section class="main">
       <div class="passbox">
         <span class="passlabel">A senha desta sala é</span>
@@ -356,6 +472,7 @@
       </div>
       <div class="toolbar">
         <button class="btn primary" id="btn-share" type="button">Transmitir minha tela</button>
+        <button class="btn" id="btn-uno" type="button" aria-controls="uno" aria-expanded="false">🃏 CroingUNO</button>
         <label class="sr" for="preset">Qualidade da transmissão</label>
         <select id="preset"></select>
         <label class="sr" for="codec">Codec de vídeo</label>
@@ -364,6 +481,7 @@
       </div>
       <p class="note" id="audio-note" hidden>Sua transmissão está sem áudio. Para enviar o som, marque a opção de compartilhar áudio na janela em que você escolhe a tela (no Chrome isso vale para abas e, no Windows, para a tela inteira).</p>
       <div class="people" id="people"></div>
+      <section class="uno" id="uno" aria-label="CroingUNO" hidden></section>
       <div class="tiles" id="tiles"></div>
       <div class="empty" id="empty">
         <svg viewBox="0 0 64 48" aria-hidden="true"><rect x="4" y="4" width="56" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M26 17l14 8-14 8z" fill="currentColor"/><path d="M22 44h20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
@@ -866,8 +984,9 @@ function adopt(conn, outgoing) {
     }, 1500);
   });
 
-  conn.send({ t: 'hello', name: me.name, icon: me.icon, sharing: !!shareStream });
+  conn.send({ t: 'hello', name: me.name, icon: me.icon, status: myStatus, sharing: !!shareStream });
   if (shareStream) callPeer(entry);
+  unoPeerJoined(entry);
 }
 
 function onData(entry, d) {
@@ -876,6 +995,7 @@ function onData(entry, d) {
     const first = !entry.announced;
     entry.name = cleanName(d.name) || ('Amigo ' + entry.slot);
     entry.icon = cleanIcon(d.icon);
+    entry.status = cleanStatus(d.status);
     entry.sharing = !!d.sharing;
     entry.announced = true;
     if (first) sys(entry.name + ' entrou na sala.');
@@ -906,6 +1026,11 @@ function onData(entry, d) {
     sys((entry.name || 'Alguém') + (on ? ' começou a transmitir.' : ' parou de transmitir.'));
     if (!on) removeTile(entry.id);
     renderPeople();
+  } else if (d.t === 'status') {
+    entry.status = cleanStatus(d.text);
+    renderStatus();
+  } else if (d.t === 'uno') {
+    onUnoMsg(entry.id, d);
   } else if (d.t === 'bye') {
     dropPeer(entry.id);
   }
@@ -922,6 +1047,7 @@ function dropPeer(id) {
   if (e.announced) sys((e.name || 'Alguém') + ' saiu da sala.');
   renderPeople();
   updateShareUi();
+  unoPeerLeft(id, e.name);
 }
 
 function onPeerError(err) {
@@ -974,6 +1100,7 @@ async function enterRoom(name, pass, passText, icon) {
   msgs.clear();
   msgSeq = 0;
   cancelReply();
+  unoReset();
   sys('Você entrou como ' + name + '.');
   sys('O chat não guarda histórico: quem entra depois não vê o que foi dito antes.');
   show('room');
@@ -988,6 +1115,8 @@ async function enterRoom(name, pass, passText, icon) {
 }
 
 function leaveRoom(msg) {
+  if (unoHost) broadcast({ t: 'uno', op: 'closed' });
+  unoReset();
   stopShare(false);
   clearInterval(scanTimer);
   scanTimer = null;
@@ -1108,7 +1237,118 @@ function renderPeople() {
   for (const e of others) add(e.name || 'Alguém', e.sharing, e.name || 'Alguém', e.icon);
   const n = 1 + others.length;
   $('people-count').textContent = n === 1 ? 'Só você na sala' : n + ' pessoas na sala';
+  renderStatus();
 }
+
+/* ------------------------------- status ---------------------------------- */
+
+const STATUS_EMOJIS = ['😀','😂','🥰','😎','🤔','😴','😭','😡','🥳','🤒','😬','🙃','🎮','🎧','📺','📚','💼','🍕','☕','🍺','🔥','💤','❤️','✨'];
+let myStatus = '';
+try { myStatus = cleanStatus(localStorage.getItem('telinha:status') || ''); } catch {}
+
+// Texto curto, numa linha só, até 80 caracteres (contando emoji como 1).
+function cleanStatus(s) {
+  const t = String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  return Array.from(t).slice(0, 80).join('');
+}
+
+function statusCard(name, icon, text, mine) {
+  const c = document.createElement('div');
+  c.className = 'scard' + (mine ? ' mine' : '');
+  const head = document.createElement('div');
+  head.className = 'scard-head';
+  const av = document.createElement('span');
+  if (icon) {
+    av.className = 'avatar icon';
+    av.textContent = icon;
+    av.style.background = colorOf(name, .18);
+    av.style.borderColor = colorOf(name);
+  } else {
+    av.className = 'avatar';
+    av.style.background = colorOf(name);
+  }
+  const n = document.createElement('span');
+  n.className = 'sname';
+  n.style.color = colorOf(name);
+  n.textContent = name + (mine ? ' (você)' : '');
+  head.append(av, n);
+  if (mine) {
+    const e = document.createElement('button');
+    e.type = 'button';
+    e.className = 'sedit';
+    e.textContent = 'editar';
+    e.addEventListener('click', openStatusEditor);
+    head.append(e);
+  }
+  const p = document.createElement('p');
+  p.className = 'stext';
+  p.textContent = text;
+  c.append(head, p);
+  return c;
+}
+
+function renderStatus() {
+  const list = $('status-list');
+  if (!list || !me) return;
+  list.replaceChildren();
+  if (myStatus) list.append(statusCard(me.name, me.icon, myStatus, true));
+  const others = [...peers.values()].filter(e => e.announced && e.status).sort((a, b) => a.slot - b.slot);
+  for (const e of others) list.append(statusCard(e.name || 'Alguém', e.icon, e.status, false));
+  $('status-btn').textContent = myStatus ? '✏️ Editar meu status' : '＋ Definir meu status';
+}
+
+function updateStatusCount() {
+  $('status-count').textContent = Array.from($('status-input').value).length + '/80';
+}
+function openStatusEditor() {
+  $('status-editor').hidden = false;
+  $('status-btn').hidden = true;
+  $('status-btn').setAttribute('aria-expanded', 'true');
+  const input = $('status-input');
+  input.value = myStatus;
+  updateStatusCount();
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+}
+function closeStatusEditor() {
+  $('status-editor').hidden = true;
+  $('status-btn').hidden = false;
+  $('status-btn').setAttribute('aria-expanded', 'false');
+}
+function setMyStatus(text) {
+  myStatus = cleanStatus(text);
+  try { localStorage.setItem('telinha:status', myStatus); } catch {}
+  if (me) broadcast({ t: 'status', text: myStatus });
+  renderStatus();
+}
+
+for (const em of STATUS_EMOJIS) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'semo';
+  b.textContent = em;
+  b.setAttribute('aria-label', 'Adicionar ' + em);
+  b.addEventListener('click', () => {
+    const input = $('status-input');
+    if (Array.from(input.value).length + Array.from(em).length > 80) return;
+    const s = input.selectionStart ?? input.value.length;
+    const e = input.selectionEnd ?? input.value.length;
+    input.setRangeText(em, s, e, 'end');
+    updateStatusCount();
+    input.focus();
+  });
+  $('status-emojis').append(b);
+}
+$('status-btn').addEventListener('click', openStatusEditor);
+$('status-input').addEventListener('input', updateStatusCount);
+$('status-input').addEventListener('keydown', e => { if (e.key === 'Escape') closeStatusEditor(); });
+$('status-editor').addEventListener('submit', e => {
+  e.preventDefault();
+  setMyStatus($('status-input').value);
+  closeStatusEditor();
+});
+$('status-clear').addEventListener('click', () => { setMyStatus(''); closeStatusEditor(); });
+$('status-cancel').addEventListener('click', closeStatusEditor);
 
 /* -------------------------------- telas ----------------------------------- */
 
@@ -1416,6 +1656,649 @@ $('codec').addEventListener('change', () => {
   outCalls.clear();
   for (const e of peers.values()) callPeer(e);
 });
+
+/* ================================ CroingUNO ================================ */
+/*
+  Quem abre a mesa é o "dono da mesa": ele embaralha, guarda o baralho e confere todas as jogadas.
+  Cada jogador recebe só as próprias cartas; os outros veem apenas quantas cartas cada um tem.
+*/
+const UNO_COLORS = { r: 'Vermelho', y: 'Amarelo', g: 'Verde', b: 'Azul' };
+const UNO_HEX = { r: '#e5484d', y: '#f0b912', g: '#2f9e62', b: '#3478f6' };
+const UNO_VALUES = ['0','1','2','3','4','5','6','7','8','9','skip','rev','+2','wild','+4'];
+const UNO_ACTIONS = ['join','leave','start','again','close','uno','catch','draw','pass','play'];
+
+let unoHost = null;    // estado completo da mesa (só existe em quem abriu)
+let unoView = null;    // o que eu vejo da mesa
+let unoHand = [];      // minhas cartas
+let unoPicking = null; // coringa esperando eu escolher a cor
+let unoOpen = false;   // painel aberto
+
+function myId() { return me && me.peer ? me.peer.id : ''; }
+function personInfo(id) {
+  if (id === myId()) return { name: me.name, icon: me.icon };
+  const e = peers.get(id);
+  return { name: (e && e.name) || 'Alguém', icon: (e && e.icon) || '' };
+}
+function sendTo(id, msg) {
+  const e = peers.get(id);
+  if (e && e.conn && e.conn.open) e.conn.send(msg);
+}
+function unoRand(n) { return crypto.getRandomValues(new Uint32Array(1))[0] % n; }
+function unoShuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = unoRand(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function unoNewDeck() {
+  let id = 0;
+  const d = [];
+  for (const c of 'rygb') {
+    d.push({ id: id++, c, v: '0' });
+    for (const v of ['1','2','3','4','5','6','7','8','9','skip','rev','+2']) {
+      d.push({ id: id++, c, v });
+      d.push({ id: id++, c, v });
+    }
+  }
+  for (let k = 0; k < 4; k++) {
+    d.push({ id: id++, c: 'w', v: 'wild' });
+    d.push({ id: id++, c: 'w', v: '+4' });
+  }
+  return unoShuffle(d); // 108 cartas
+}
+function unoCardName(card, chosen) {
+  const cor = UNO_COLORS[card.c];
+  if (card.v === 'wild') return 'um Coringa' + (chosen ? ' (cor: ' + UNO_COLORS[chosen] + ')' : '');
+  if (card.v === '+4') return 'um Coringa +4' + (chosen ? ' (cor: ' + UNO_COLORS[chosen] + ')' : '');
+  if (card.v === 'skip') return 'Pular ' + cor;
+  if (card.v === 'rev') return 'Inverter ' + cor;
+  if (card.v === '+2') return '+2 ' + cor;
+  return cor + ' ' + card.v;
+}
+
+/* ---------- regras (só roda no dono da mesa) ---------- */
+function unoName(id) { return personInfo(id).name; }
+function unoTop() { return unoHost.discard[unoHost.discard.length - 1]; }
+function unoPlayable(card) {
+  const top = unoTop();
+  return card.c === 'w' || card.c === unoHost.color || card.v === top.v;
+}
+function unoDraw(n) {
+  const H = unoHost;
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    if (!H.deck.length && H.discard.length > 1) {
+      const top = H.discard.pop();
+      H.deck = unoShuffle(H.discard);
+      H.discard = [top];
+    }
+    if (!H.deck.length) break;
+    out.push(H.deck.pop());
+  }
+  return out;
+}
+function unoAdvance(steps) {
+  const n = unoHost.players.length;
+  unoHost.turn = (((unoHost.turn + unoHost.dir * steps) % n) + n) % n;
+}
+function unoPublic() {
+  const H = unoHost;
+  return {
+    host: myId(), phase: H.phase,
+    players: H.players.map(id => {
+      const p = personInfo(id);
+      return { id, name: p.name, icon: p.icon, count: (H.hands.get(id) || []).length, called: H.called.has(id) };
+    }),
+    top: H.discard.length ? unoTop() : null,
+    color: H.color, turn: H.players[H.turn] || '', dir: H.dir, deck: H.deck.length,
+    drawnBy: H.drawn ? H.drawn.id : '', drawnCard: H.drawn ? H.drawn.cardId : -1,
+    log: H.log, winner: H.winner,
+  };
+}
+function unoPublish() {
+  if (!unoHost) return;
+  const s = unoPublic();
+  broadcast({ t: 'uno', op: 'state', s });
+  for (const id of unoHost.players) {
+    const cards = unoHost.hands.get(id) || [];
+    if (id === myId()) unoHand = cards.slice();
+    else sendTo(id, { t: 'uno', op: 'hand', cards });
+  }
+  if (!unoHost.players.includes(myId())) unoHand = [];
+  unoApplyState(s);
+}
+function unoCreate() {
+  if (unoView && unoView.phase !== 'end' && unoView.host !== myId()) return;
+  unoHost = {
+    phase: 'lobby', players: [myId()], hands: new Map(), deck: [], discard: [],
+    color: '', turn: 0, dir: 1, drawn: null, called: new Set(), winner: '',
+    log: 'Mesa aberta! Esperando os jogadores entrarem.',
+  };
+  unoOpen = true;
+  unoPublish();
+}
+function unoStart() {
+  const H = unoHost;
+  H.players = H.players.filter(id => id === myId() || peers.has(id));
+  if (H.players.length < 2) return;
+  H.deck = unoNewDeck();
+  H.discard = [];
+  H.hands = new Map();
+  for (const id of H.players) H.hands.set(id, unoDraw(7));
+  const i = H.deck.findIndex(c => /^[0-9]$/.test(c.v)); // a primeira carta da mesa é sempre um número
+  const first = H.deck.splice(i, 1)[0];
+  H.discard = [first];
+  H.color = first.c;
+  H.dir = 1;
+  H.turn = unoRand(H.players.length);
+  H.drawn = null;
+  H.called = new Set();
+  H.winner = '';
+  H.phase = 'play';
+  H.log = 'A partida começou! ' + unoName(H.players[H.turn]) + ' começa.';
+  unoPublish();
+}
+function unoRemove(id) {
+  const H = unoHost;
+  const i = H.players.indexOf(id);
+  if (i < 0) return;
+  const hand = H.hands.get(id) || [];
+  H.deck.unshift(...hand);
+  H.hands.delete(id);
+  H.called.delete(id);
+  if (H.drawn && H.drawn.id === id) H.drawn = null;
+  H.players.splice(i, 1);
+  const n = H.players.length;
+  H.log = unoName(id) + ' saiu da mesa.';
+  if (H.phase !== 'play' || !n) return;
+  if (i < H.turn) H.turn--;
+  else if (i === H.turn) H.turn = H.dir === 1 ? i % n : (i - 1 + n) % n;
+  if (n < 2) {
+    H.phase = 'end';
+    H.winner = H.players[0];
+    H.log = 'Todo mundo saiu. ' + unoName(H.winner) + ' venceu por W.O.!';
+  }
+}
+function unoClose() {
+  if (!unoHost) return;
+  unoHost = null;
+  broadcast({ t: 'uno', op: 'closed' });
+  unoView = null;
+  unoHand = [];
+  unoPicking = null;
+  sys('🃏 A mesa de CroingUNO foi fechada.');
+  unoRender();
+}
+
+// Confere e aplica uma ação de um jogador (inclusive do próprio dono da mesa).
+function unoAct(from, a) {
+  const H = unoHost;
+  if (!H) return;
+  if (a.op === 'close') { if (from === myId()) unoClose(); return; }
+  if (a.op === 'join') {
+    if (H.phase === 'lobby' && !H.players.includes(from) && H.players.length < 8 && (from === myId() || peers.has(from))) {
+      H.players.push(from);
+      H.log = unoName(from) + ' entrou na mesa.';
+    }
+    return unoPublish();
+  }
+  if (a.op === 'leave') {
+    if (from === myId()) return unoClose();
+    unoRemove(from);
+    return unoPublish();
+  }
+  if (a.op === 'start') { if (from === myId() && H.phase === 'lobby') unoStart(); return; }
+  if (a.op === 'again') {
+    if (from === myId() && H.phase === 'end') {
+      H.phase = 'lobby';
+      H.players = H.players.filter(id => id === myId() || peers.has(id));
+      H.hands = new Map(); H.deck = []; H.discard = []; H.called = new Set(); H.drawn = null; H.winner = ''; H.color = '';
+      H.log = 'Nova rodada! Quem está na mesa continua; quem quiser, pode entrar.';
+      unoPublish();
+    }
+    return;
+  }
+  if (H.phase !== 'play') return unoPublish();
+  const hand = H.hands.get(from);
+  if (!hand) return;
+  const n = H.players.length;
+
+  if (a.op === 'uno') {
+    if (hand.length <= 2 && !H.called.has(from)) { H.called.add(from); H.log = unoName(from) + ' gritou CROINGUNO!'; }
+    return unoPublish();
+  }
+  if (a.op === 'catch') {
+    const t = a.target;
+    const th = H.hands.get(t);
+    if (t !== from && th && th.length === 1 && !H.called.has(t)) {
+      th.push(...unoDraw(2));
+      H.log = unoName(from) + ' pegou ' + unoName(t) + ' sem gritar CroingUNO! ' + unoName(t) + ' comprou 2.';
+    }
+    return unoPublish();
+  }
+  if (from !== H.players[H.turn]) return unoPublish(); // não é a vez dessa pessoa
+
+  if (a.op === 'draw') {
+    if (H.drawn) return unoPublish();
+    const [c] = unoDraw(1);
+    if (!c) { unoAdvance(1); H.log = 'Acabaram as cartas para comprar. ' + unoName(from) + ' passou a vez.'; return unoPublish(); }
+    hand.push(c);
+    H.called.delete(from);
+    if (unoPlayable(c)) {
+      H.drawn = { id: from, cardId: c.id };
+      H.log = unoName(from) + ' comprou uma carta e pode jogá-la.';
+    } else {
+      unoAdvance(1);
+      H.log = unoName(from) + ' comprou uma carta e passou a vez.';
+    }
+    return unoPublish();
+  }
+  if (a.op === 'pass') {
+    if (H.drawn && H.drawn.id === from) {
+      H.drawn = null;
+      unoAdvance(1);
+      H.log = unoName(from) + ' passou a vez.';
+    }
+    return unoPublish();
+  }
+  if (a.op === 'play') {
+    const i = hand.findIndex(c => c.id === a.card);
+    if (i < 0) return unoPublish();
+    const card = hand[i];
+    if (H.drawn && H.drawn.cardId !== card.id) return unoPublish(); // depois de comprar, só a carta comprada
+    if (!unoPlayable(card)) return unoPublish();
+    if (card.c === 'w' && !UNO_COLORS[a.color]) return unoPublish();
+    hand.splice(i, 1);
+    H.discard.push(card);
+    H.color = card.c === 'w' ? a.color : card.c;
+    H.drawn = null;
+    if (hand.length !== 1) H.called.delete(from);
+    let txt = unoName(from) + ' jogou ' + unoCardName(card, card.c === 'w' ? H.color : '');
+    if (!hand.length) {
+      H.phase = 'end';
+      H.winner = from;
+      H.log = txt + '. ' + unoName(from) + ' venceu!';
+      return unoPublish();
+    }
+    const nextId = H.players[(((H.turn + H.dir) % n) + n) % n];
+    if (card.v === 'skip') { unoAdvance(2); txt += ' e pulou ' + unoName(nextId); }
+    else if (card.v === 'rev') {
+      if (n === 2) { unoAdvance(2); txt += ' e joga de novo'; }
+      else { H.dir *= -1; unoAdvance(1); txt += ' e inverteu o sentido'; }
+    } else if (card.v === '+2' || card.v === '+4') {
+      const k = card.v === '+2' ? 2 : 4;
+      H.hands.get(nextId).push(...unoDraw(k));
+      H.called.delete(nextId);
+      unoAdvance(2);
+      txt += '. ' + unoName(nextId) + ' comprou ' + k + ' e perdeu a vez';
+    } else unoAdvance(1);
+    if (hand.length === 1 && !H.called.has(from)) txt += '. Ficou com 1 carta e não gritou CroingUNO';
+    H.log = txt + '.';
+    return unoPublish();
+  }
+}
+
+/* ---------- lado de quem joga ---------- */
+function unoSend(a) {
+  if (!unoView) return;
+  if (unoView.host === myId()) unoAct(myId(), a);
+  else sendTo(unoView.host, Object.assign({ t: 'uno' }, a));
+}
+function unoCleanCard(c) {
+  if (!c || typeof c !== 'object') return null;
+  const id = Number(c.id);
+  if (!Number.isInteger(id) || id < 0 || id > 500) return null;
+  if (!['r', 'y', 'g', 'b', 'w'].includes(c.c) || !UNO_VALUES.includes(c.v)) return null;
+  return { id, c: c.c, v: c.v };
+}
+function unoCleanState(s, host) {
+  if (!s || typeof s !== 'object') return null;
+  const players = Array.isArray(s.players) ? s.players.slice(0, 8).map(p => ({
+    id: String((p && p.id) || '').slice(0, 120),
+    name: cleanName(p && p.name) || 'Alguém',
+    icon: cleanIcon(p && p.icon),
+    count: Math.max(0, Math.min(300, Number(p && p.count) || 0)),
+    called: !!(p && p.called),
+  })) : [];
+  return {
+    host,
+    phase: ['lobby', 'play', 'end'].includes(s.phase) ? s.phase : 'lobby',
+    players,
+    top: s.top ? unoCleanCard(s.top) : null,
+    color: UNO_COLORS[s.color] ? s.color : '',
+    turn: String(s.turn || '').slice(0, 120),
+    dir: s.dir === -1 ? -1 : 1,
+    deck: Math.max(0, Math.min(300, Number(s.deck) || 0)),
+    drawnBy: String(s.drawnBy || '').slice(0, 120),
+    drawnCard: Number.isInteger(s.drawnCard) ? s.drawnCard : -1,
+    log: typeof s.log === 'string' ? s.log.slice(0, 240) : '',
+    winner: String(s.winner || '').slice(0, 120),
+  };
+}
+function unoPlayerName(s, id) {
+  const p = s && s.players.find(x => x.id === id);
+  return p ? p.name : (id === myId() ? me.name : 'Alguém');
+}
+function unoApplyState(s) {
+  const prev = unoView;
+  if (!prev || prev.host !== s.host) {
+    if (s.phase === 'lobby') {
+      sys(s.host === myId()
+        ? '🃏 Você abriu uma mesa de CroingUNO. Quando a galera entrar, clique em Começar.'
+        : '🃏 ' + unoPlayerName(s, s.host) + ' abriu uma mesa de CroingUNO. Clique em "🃏 CroingUNO" para entrar.');
+    }
+  }
+  if (prev && prev.phase !== 'play' && s.phase === 'play') sys('🃏 A partida de CroingUNO começou!');
+  if (s.phase === 'end' && s.winner && (!prev || prev.phase !== 'end')) sys('🏆 ' + unoPlayerName(s, s.winner) + ' venceu a partida de CroingUNO!');
+  unoView = s;
+  if (!s.players.some(p => p.id === myId())) unoHand = [];
+  if (unoPicking && !unoHand.some(c => c.id === unoPicking)) unoPicking = null;
+  unoRender();
+}
+function onUnoMsg(from, d) {
+  const op = d.op;
+  if (UNO_ACTIONS.includes(op)) {
+    if (!unoHost) return;
+    unoAct(from, {
+      op,
+      card: Number.isInteger(d.card) ? d.card : -1,
+      color: typeof d.color === 'string' ? d.color : '',
+      target: typeof d.target === 'string' ? d.target.slice(0, 120) : '',
+    });
+    return;
+  }
+  if (op === 'state') {
+    if (unoHost && unoHost.phase !== 'end') return; // eu já tenho uma mesa rodando
+    if (unoView && unoView.host !== from && unoView.phase !== 'end' && (unoView.host === myId() || peers.has(unoView.host))) return;
+    const s = unoCleanState(d.s, from);
+    if (!s) return;
+    if (unoHost) unoHost = null; // minha mesa antiga já tinha acabado
+    unoApplyState(s);
+  } else if (op === 'hand') {
+    if (!unoView || unoView.host !== from || !Array.isArray(d.cards)) return;
+    unoHand = d.cards.slice(0, 300).map(unoCleanCard).filter(Boolean);
+    unoRender();
+  } else if (op === 'closed') {
+    if (!unoView || unoView.host !== from) return;
+    unoView = null; unoHand = []; unoPicking = null;
+    sys('🃏 A mesa de CroingUNO foi fechada.');
+    unoRender();
+  }
+}
+function unoPeerJoined(entry) {
+  if (unoHost) entry.conn.send({ t: 'uno', op: 'state', s: unoPublic() });
+}
+function unoPeerLeft(id, name) {
+  if (unoHost && unoHost.players.includes(id)) { unoRemove(id); unoPublish(); }
+  else if (!unoHost && unoView && unoView.host === id) {
+    unoView = null; unoHand = []; unoPicking = null;
+    sys('🃏 A mesa de CroingUNO fechou porque ' + (name || 'o dono da mesa') + ' saiu da sala.');
+    unoRender();
+  }
+}
+function unoReset() {
+  unoHost = null; unoView = null; unoHand = []; unoPicking = null; unoOpen = false;
+  unoRender();
+}
+
+/* ---------- desenho das cartas e da mesa ---------- */
+const UNO_SYM = { skip: '⊘', rev: '⇄', '+2': '+2', '+4': '+4', wild: '' };
+function unoSym(v) { return v in UNO_SYM ? UNO_SYM[v] : v; }
+function unoCardEl(card, tag = 'div') {
+  const el = document.createElement(tag);
+  el.className = 'ucard c-' + card.c + (card.v === '+4' ? ' plus4' : '');
+  if (tag === 'button') el.type = 'button';
+  const s = unoSym(card.v);
+  if (card.c === 'w') {
+    const q = document.createElement('span');
+    q.className = 'uc-quad';
+    for (let k = 0; k < 4; k++) q.append(document.createElement('span'));
+    el.append(q);
+    if (card.v === '+4') {
+      const p = document.createElement('span');
+      p.className = 'uc-mid uc-over';
+      p.textContent = '+4';
+      el.append(p);
+    }
+  } else {
+    const mid = document.createElement('span');
+    mid.className = 'uc-mid';
+    mid.textContent = s;
+    el.append(mid);
+  }
+  const label = card.c === 'w' ? (card.v === '+4' ? '+4' : '★') : s;
+  for (const pos of ['tl', 'br']) {
+    const c = document.createElement('span');
+    c.className = 'uc-corner ' + pos;
+    c.textContent = label;
+    el.append(c);
+  }
+  el.setAttribute('aria-label', unoCardName(card, ''));
+  return el;
+}
+function unoBackEl(tag = 'div') {
+  const el = document.createElement(tag);
+  el.className = 'ucard back';
+  if (tag === 'button') el.type = 'button';
+  const t = document.createElement('span');
+  t.className = 'uc-brand';
+  const a = document.createElement('b'); a.textContent = 'Croing';
+  const b = document.createElement('b'); b.textContent = 'UNO';
+  t.append(a, b);
+  el.append(t);
+  return el;
+}
+function unoCanPlay(card) {
+  const v = unoView;
+  if (!v || !v.top || v.phase !== 'play' || v.turn !== myId()) return false;
+  if (v.drawnBy === myId() && v.drawnCard !== card.id) return false;
+  return card.c === 'w' || card.c === v.color || card.v === v.top.v;
+}
+function ubtn(text, cls, onClick, disabled) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn ' + (cls || '');
+  b.textContent = text;
+  if (disabled) b.disabled = true;
+  b.addEventListener('click', onClick);
+  return b;
+}
+function unoRender() {
+  const btn = $('btn-uno');
+  const box = $('uno');
+  if (!btn || !box) return;
+  const v = unoView;
+  const mine = v && v.players.find(p => p.id === myId());
+  const myTurn = !!(v && v.phase === 'play' && v.turn === myId());
+  btn.textContent = '🃏 CroingUNO' + (myTurn ? ' · sua vez!' : v && v.phase === 'lobby' ? ' · mesa aberta' : v && v.phase === 'play' ? ' · em jogo' : '');
+  btn.classList.toggle('hot', myTurn || !!(v && v.phase === 'lobby' && !mine));
+  btn.setAttribute('aria-expanded', String(unoOpen));
+  box.hidden = !unoOpen;
+  if (!unoOpen) return;
+
+  box.replaceChildren();
+  const top = document.createElement('div');
+  top.className = 'uno-top';
+  const h = document.createElement('h3');
+  h.className = 'uno-title';
+  h.textContent = 'CroingUNO';
+  const st = document.createElement('span');
+  st.className = 'uno-status' + (myTurn ? ' hot' : '');
+  const x = document.createElement('button');
+  x.type = 'button'; x.className = 'xbtn'; x.textContent = '×';
+  x.setAttribute('aria-label', 'Esconder o painel do jogo'); x.title = 'Esconder o painel (o jogo continua)';
+  x.addEventListener('click', () => { unoOpen = false; unoRender(); });
+  top.append(h, st, x);
+  box.append(top);
+
+  if (!v) {
+    st.textContent = 'Ninguém abriu uma mesa ainda.';
+    const p = document.createElement('p');
+    p.className = 'uno-help';
+    p.textContent = 'Abra uma mesa e chame a galera. Dá para jogar de 2 a 8 pessoas; cada um vê só as próprias cartas.';
+    box.append(p, ubtn('Abrir uma mesa', 'primary', unoCreate));
+    return;
+  }
+
+  const iHost = v.host === myId();
+  const hostName = iHost ? 'você' : unoPlayerName(v, v.host);
+
+  const seats = document.createElement('div');
+  seats.className = 'uno-row';
+  for (const p of v.players) {
+    if (v.phase !== 'lobby' && p.id === myId()) continue;
+    const o = document.createElement('div');
+    o.className = 'uopp' + (v.phase === 'play' && v.turn === p.id ? ' turn' : '') + (v.winner === p.id ? ' win' : '');
+    const nm = document.createElement('span');
+    nm.className = 'uname';
+    nm.textContent = (p.icon ? p.icon + ' ' : '') + p.name + (p.id === v.host ? ' (mesa)' : '') + (p.id === myId() ? ' (você)' : '');
+    o.append(nm);
+    if (v.phase !== 'lobby') {
+      const mini = document.createElement('span');
+      mini.className = 'umini';
+      for (let k = 0; k < Math.min(p.count, 8); k++) mini.append(document.createElement('i'));
+      const cnt = document.createElement('span');
+      cnt.className = 'cnt';
+      cnt.textContent = p.count + (p.count === 1 ? ' carta' : ' cartas');
+      o.append(mini, cnt);
+      if (p.count === 1 && p.called) {
+        const bd = document.createElement('span'); bd.className = 'ubadge'; bd.textContent = 'CroingUNO!'; o.append(bd);
+      }
+      if (v.phase === 'play' && mine && p.id !== myId() && p.count === 1 && !p.called) {
+        o.append(ubtn('Pegar!', 'catch', () => unoSend({ op: 'catch', target: p.id })));
+      }
+    }
+    seats.append(o);
+  }
+
+  const log = document.createElement('p');
+  log.className = 'ulog';
+  log.textContent = v.log;
+
+  if (v.phase === 'lobby') {
+    st.textContent = 'Mesa aberta por ' + hostName + ' · ' + v.players.length + (v.players.length === 1 ? ' jogador' : ' jogadores');
+    const acts = document.createElement('div');
+    acts.className = 'uno-row';
+    if (iHost) {
+      acts.append(
+        ubtn(v.players.length < 2 ? 'Esperando mais alguém entrar…' : 'Começar partida', 'primary', () => unoSend({ op: 'start' }), v.players.length < 2),
+        ubtn('Fechar mesa', '', () => unoSend({ op: 'close' })),
+      );
+    } else if (mine) {
+      const w = document.createElement('span'); w.className = 'uno-help'; w.textContent = 'Você está na mesa. Esperando ' + hostName + ' começar.';
+      acts.append(w, ubtn('Sair da mesa', '', () => unoSend({ op: 'leave' })));
+    } else {
+      acts.append(ubtn('Entrar na mesa', 'primary', () => unoSend({ op: 'join' }), v.players.length >= 8));
+    }
+    box.append(seats, log, acts);
+    return;
+  }
+
+  // mesa: monte para comprar, carta de cima e cor da vez
+  const table = document.createElement('div');
+  table.className = 'utable';
+  const canDraw = myTurn && v.drawnBy !== myId();
+  const pile = unoBackEl('button');
+  pile.classList.add('pile');
+  pile.disabled = !canDraw;
+  pile.title = canDraw ? 'Comprar uma carta' : 'Monte';
+  pile.setAttribute('aria-label', 'Comprar uma carta (' + v.deck + ' no monte)');
+  pile.addEventListener('click', () => unoSend({ op: 'draw' }));
+  const pileWrap = document.createElement('div');
+  pileWrap.className = 'ustack';
+  const pl = document.createElement('span'); pl.className = 'uno-help'; pl.textContent = canDraw ? 'Comprar' : v.deck + ' no monte';
+  pileWrap.append(pile, pl);
+  const discWrap = document.createElement('div');
+  discWrap.className = 'ustack';
+  if (v.top) {
+    const t = unoCardEl(v.top);
+    if (v.top.c === 'w' && v.color) t.style.boxShadow = '0 0 0 5px ' + UNO_HEX[v.color] + ', 0 6px 16px rgba(0,0,0,.4)';
+    discWrap.append(t);
+  }
+  const info = document.createElement('div');
+  info.className = 'uinfo';
+  if (v.color) {
+    const c = document.createElement('span');
+    c.className = 'ucolor';
+    const dot = document.createElement('i'); dot.style.background = UNO_HEX[v.color];
+    c.append(dot, document.createTextNode('Cor: ' + UNO_COLORS[v.color]));
+    info.append(c);
+  }
+  const dir = document.createElement('span');
+  dir.className = 'uno-help';
+  dir.textContent = v.dir === 1 ? '↻ sentido normal' : '↺ sentido invertido';
+  info.append(dir);
+  table.append(pileWrap, discWrap, info);
+
+  if (v.phase === 'end') {
+    st.textContent = 'Partida encerrada';
+    const win = document.createElement('p');
+    win.className = 'uwin';
+    win.textContent = '🏆 ' + (v.winner === myId() ? 'Você venceu!' : unoPlayerName(v, v.winner) + ' venceu!');
+    const acts = document.createElement('div');
+    acts.className = 'uno-row center';
+    if (iHost) acts.append(ubtn('Jogar de novo', 'primary', () => unoSend({ op: 'again' })), ubtn('Fechar mesa', '', () => unoSend({ op: 'close' })));
+    else { const w = document.createElement('span'); w.className = 'uno-help'; w.textContent = 'Esperando ' + hostName + ' começar outra rodada.'; acts.append(w); }
+    box.append(win, seats, log, acts);
+    return;
+  }
+
+  st.textContent = myTurn ? 'Sua vez!' : 'Vez de ' + unoPlayerName(v, v.turn);
+  box.append(seats, table, log);
+
+  if (!mine) {
+    const p = document.createElement('p');
+    p.className = 'uno-help center';
+    p.textContent = 'Você está assistindo esta partida.';
+    box.append(p);
+    return;
+  }
+
+  // minha mão
+  const hand = document.createElement('div');
+  hand.className = 'uhand' + (myTurn ? ' myturn' : '');
+  const order = { r: 0, y: 1, g: 2, b: 3, w: 4 };
+  const sorted = unoHand.slice().sort((a, b) => order[a.c] - order[b.c] || UNO_VALUES.indexOf(a.v) - UNO_VALUES.indexOf(b.v));
+  for (const card of sorted) {
+    const ok = unoCanPlay(card);
+    const el = unoCardEl(card, 'button');
+    if (ok) el.classList.add('ok');
+    if (unoPicking === card.id) el.classList.add('picking');
+    el.addEventListener('click', () => {
+      if (!unoCanPlay(card)) return;
+      if (card.c === 'w') { unoPicking = card.id; unoRender(); return; }
+      unoSend({ op: 'play', card: card.id });
+    });
+    hand.append(el);
+  }
+
+  const acts = document.createElement('div');
+  acts.className = 'uno-row center';
+  if (unoPicking !== null) {
+    const pick = document.createElement('div');
+    pick.className = 'upick';
+    const lbl = document.createElement('span'); lbl.className = 'uno-help'; lbl.textContent = 'Escolha a cor:';
+    pick.append(lbl);
+    for (const [c, name] of Object.entries(UNO_COLORS)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ucolorbtn';
+      b.style.setProperty('--cc', UNO_HEX[c]);
+      b.textContent = name;
+      b.addEventListener('click', () => { const id = unoPicking; unoPicking = null; unoSend({ op: 'play', card: id, color: c }); });
+      pick.append(b);
+    }
+    pick.append(ubtn('Cancelar', '', () => { unoPicking = null; unoRender(); }));
+    acts.append(pick);
+  } else {
+    if (unoHand.length <= 2 && !mine.called) acts.append(ubtn('CroingUNO!', 'primary shout', () => unoSend({ op: 'uno' })));
+    if (v.drawnBy === myId()) acts.append(ubtn('Passar a vez', '', () => unoSend({ op: 'pass' })));
+    acts.append(ubtn(iHost ? 'Fechar mesa' : 'Sair da partida', 'ghost', () => unoSend({ op: iHost ? 'close' : 'leave' })));
+  }
+  const mt = document.createElement('p');
+  mt.className = 'uno-help center';
+  mt.textContent = 'Suas cartas (' + unoHand.length + ')' + (myTurn ? ' · as que brilham podem ser jogadas' : '');
+  box.append(mt, hand, acts);
+}
+$('btn-uno').addEventListener('click', () => { unoOpen = !unoOpen; unoRender(); if (unoOpen) $('uno').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
 </script>
 </body>
 </html>
