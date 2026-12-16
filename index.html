@@ -3,84 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Telinha</title>
+<title>Telinha do Croinga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-  /* Layout: palco de transmissões à esquerda (grade de telas), chat fixo à direita; empilha no celular. */
+  /* Layout: palco de transmissões à esquerda (grade de telas), chat fixo à direita; empilha no celular.
+     Visual: grafite com pontinhos de "pixel de tela" ao fundo, laranja-vivo como cor de "ao vivo". */
   :root{
     color-scheme: dark;
-    --bg:#13151a;
-    --panel:#1b1e25;
-    --line:#2d313c;
-    --fg:#eceef2;
-    --muted:#9ba1af;
+    --bg:#101216;
+    --panel:#171a20;
+    --panel-2:#1e222a;
+    --line:#2a2f3a;
+    --fg:#eef0f4;
+    --muted:#9aa1af;
     --accent:#ff5b3a;
     --accent-ink:#1c0a05;
     --link:#ffb09f;
     --good:#4cc38a;
+    --radius:14px;
+    --display:"Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   *{box-sizing:border-box}
   html,body{margin:0}
   [hidden]{display:none!important}
-  body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--sans);min-height:100vh;padding:0 16px 32px}
+  body{
+    background-color:var(--bg);
+    background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.05) 1px, transparent 0);
+    background-size:22px 22px;
+    color:var(--fg);
+    font:16px/1.5 var(--sans);
+    min-height:100vh;
+    padding:0 16px 32px;
+  }
   .shell{max-width:1400px;margin:0 auto}
-  .narrow{max-width:460px;margin:0 auto}
+  .narrow{max-width:460px;margin:0 auto;padding-top:3vh}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
   header.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:18px 0}
-  .brand{display:inline-flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.25rem;letter-spacing:-.01em;color:var(--fg);text-decoration:none}
-  .dot{width:.7rem;height:.7rem;border-radius:50%;background:var(--accent)}
+  .brand{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--display);font-weight:700;font-size:1.3rem;letter-spacing:-.01em;color:var(--fg)}
+  .logo{width:1.9rem;height:1.9rem;flex-shrink:0}
   @media (prefers-reduced-motion:no-preference){
-    .dot{animation:pulse 2s ease-out infinite}
-    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,91,58,.6)}70%{box-shadow:0 0 0 .6rem rgba(255,91,58,0)}100%{box-shadow:0 0 0 0 rgba(255,91,58,0)}}
+    .logo .rec{animation:blink 2.4s ease-in-out infinite}
+    @keyframes blink{50%{opacity:.3}}
   }
 
-  h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.1;letter-spacing:-.02em;margin:.5rem 0 .75rem;text-wrap:balance}
+  h1{font-family:var(--display);font-size:clamp(2rem,6vw,2.9rem);line-height:1.05;letter-spacing:-.025em;margin:1.2rem 0 .75rem;text-wrap:balance}
   h2{font-size:1rem;margin:0}
-  .lead{color:var(--muted);margin:0 0 1.75rem}
+  .lead{color:var(--muted);margin:0 0 1.5rem;max-width:44ch}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.25rem}
+  .card .btn.primary{width:100%;padding:.8em 1.1em}
   .field{margin-bottom:1rem}
   label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:.35rem}
   .hint{display:block;font-size:.8rem;color:var(--muted);margin-top:.35rem}
   input[type=text],input[type=password],select{
-    font:inherit;color:var(--fg);background:var(--panel);
-    border:1px solid var(--line);border-radius:8px;padding:.65em .8em;width:100%;
+    font:inherit;color:var(--fg);background:var(--bg);
+    border:1px solid var(--line);border-radius:10px;padding:.65em .85em;width:100%;
+    transition:border-color .15s;
   }
+  input[type=text]:hover,input[type=password]:hover,select:hover{border-color:#3a4150}
   select{width:auto;max-width:100%}
-  .btn{font:inherit;font-weight:600;padding:.65em 1.1em;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+  .btn{
+    font:inherit;font-weight:600;padding:.6em 1.1em;border-radius:10px;
+    border:1px solid var(--line);background:var(--panel-2);color:var(--fg);cursor:pointer;
+    transition:border-color .15s,background .15s,transform .05s;
+  }
   .btn:hover{border-color:#464c5c}
+  .btn:active{transform:translateY(1px)}
   .btn:disabled{opacity:.6;cursor:default}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
   .btn.primary:hover:not(:disabled){filter:brightness(1.08)}
-  .btn.stop{border-color:#6b2a20;color:#ff9b87}
-  .btn.stop:hover{background:#2a1713}
-  .btn:focus-visible,input:focus-visible,select:focus-visible,.tbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .btn.stop{border-color:#7a2f23;color:#ff9b87;background:#241613}
+  .btn.stop:hover{background:#2e1a15}
+  .btn:focus-visible,input:focus-visible,select:focus-visible,.tbtn:focus-visible,.iconbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .msg{margin:1rem 0 0;color:#ffb4a3}
   .note{color:var(--muted);font-size:.9rem;margin:0}
-  footer.small{margin-top:2.5rem;color:var(--muted);font-size:.85rem}
+  footer.small{margin-top:2rem;color:var(--muted);font-size:.85rem}
 
   /* Sala */
   .room{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
-  .main{display:grid;gap:1rem;min-width:0}
+  .main{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;min-width:0}
   .toolbar{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+  .main > .toolbar{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:.7rem .8rem}
+  .passbox{display:grid;gap:.2rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:.7rem .9rem}
+  .passlabel{font-size:.8rem;color:var(--muted)}
+  .passrow{display:flex;align-items:center;gap:.5rem;min-width:0}
+  .passval{font-family:var(--mono);font-size:1.15rem;letter-spacing:.08em;overflow-wrap:anywhere;min-width:0}
+  .iconbtn{display:inline-grid;place-items:center;width:2.2rem;height:2.2rem;flex-shrink:0;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);cursor:pointer}
+  .iconbtn:hover{border-color:#464c5c}
+  .iconbtn svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .people{display:flex;flex-wrap:wrap;gap:.5rem}
-  .chip{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .7rem;border:1px solid var(--line);border-radius:999px;font-size:.9rem;background:var(--panel)}
-  .live{width:.5rem;height:.5rem;border-radius:50%;background:var(--accent)}
+  .chip{display:inline-flex;align-items:center;gap:.45rem;padding:.25rem .75rem .25rem .55rem;border:1px solid var(--line);border-radius:999px;font-size:.9rem;background:var(--panel)}
+  .avatar{width:.7rem;height:.7rem;border-radius:50%;flex-shrink:0}
+  .live{width:.5rem;height:.5rem;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(255,91,58,.25)}
   .count{color:var(--muted);font-size:.9rem}
-  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
-  .tile{position:relative;margin:0;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;min-width:0}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+  .tile{position:relative;margin:0;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;min-width:0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
   .tile video{width:100%;height:100%;object-fit:contain;display:block}
-  .tile:fullscreen{aspect-ratio:auto;border-radius:0}
-  .tile figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.5rem .75rem;background:linear-gradient(transparent,rgba(0,0,0,.75));font-size:.9rem}
+  .tile:fullscreen{aspect-ratio:auto;border-radius:0;border:0}
+  .tile figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:1.4rem .8rem .6rem;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:.9rem}
   .tile-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tile-name::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--accent);margin-right:.5rem;vertical-align:middle}
   .tile-btns{display:flex;gap:.4rem;flex-shrink:0}
-  .tbtn{font:inherit;font-size:.8rem;font-weight:600;padding:.3em .7em;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:rgba(20,22,28,.7);color:var(--fg);cursor:pointer}
-  .tbtn:hover{background:rgba(40,44,54,.9)}
-  .empty{border:1px dashed var(--line);border-radius:10px;padding:2.5rem 1rem;text-align:center;color:var(--muted)}
+  .tbtn{font:inherit;font-size:.8rem;font-weight:600;padding:.3em .75em;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(20,22,28,.7);color:var(--fg);cursor:pointer}
+  .tbtn:hover{background:rgba(44,48,58,.92)}
+  .empty{display:grid;justify-items:center;gap:.6rem;border:1px dashed #343a47;border-radius:var(--radius);padding:2.5rem 1rem;text-align:center;color:var(--muted);background:rgba(23,26,32,.6)}
+  .empty svg{width:4rem;height:3rem;color:#3b4252}
+  .empty p{margin:0}
+  .empty strong{color:var(--fg)}
 
-  .chat{position:sticky;top:12px;display:flex;flex-direction:column;height:calc(100vh - 90px);min-height:360px;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}
-  .chat h2{padding:12px 14px;border-bottom:1px solid var(--line)}
-  #log{list-style:none;margin:0;padding:12px 14px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px}
+  .chat{position:sticky;top:12px;display:flex;flex-direction:column;height:calc(100vh - 90px);min-height:360px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-width:0;overflow:hidden}
+  .chat h2{font-family:var(--display);padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel-2)}
+  #log{list-style:none;margin:0;padding:12px 14px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;scrollbar-color:#343a47 transparent}
   #log .sys{color:var(--muted);font-size:.85rem}
   .msg-head{display:flex;gap:.5rem;align-items:baseline;font-size:.85rem}
   .who{font-weight:700}
@@ -88,12 +125,16 @@
   .msg-head time{color:var(--muted);font-size:.75rem}
   .msg-body{overflow-wrap:anywhere;white-space:pre-wrap}
   .msg-body a{color:var(--link)}
-  #chat-form{display:flex;gap:.5rem;padding:10px;border-top:1px solid var(--line)}
+  #chat-form{display:flex;gap:.5rem;padding:10px;border-top:1px solid var(--line);background:var(--panel-2)}
   #chat-form input{flex:1;min-width:0}
 
   @media (max-width:900px){
     .room{grid-template-columns:minmax(0,1fr)}
     .chat{position:static;height:420px}
+  }
+  @media (max-width:520px){
+    .brand{font-size:1.1rem;white-space:nowrap}
+    .count{display:none}
   }
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -102,10 +143,10 @@
 
 <!-- Entrada -->
 <div id="view-join" class="narrow">
-  <header class="top"><span class="brand"><span class="dot"></span>Telinha</span></header>
+  <header class="top"><span class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="19" rx="6" fill="none" stroke="currentColor" stroke-width="2.5"/><circle class="rec" cx="16" cy="14.5" r="3.4" fill="var(--accent)"/><path d="M11 28h10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Telinha do Croinga</span></header>
   <h1>A sala dos amigos.</h1>
   <p class="lead">Coloque seu nome e a senha da sala. Lá dentro, qualquer um pode transmitir a tela e todo mundo conversa no chat.</p>
-  <form id="join-form">
+  <form id="join-form" class="card">
     <div class="field">
       <label for="name">Seu nome</label>
       <input id="name" type="text" maxlength="24" autocomplete="nickname" required>
@@ -124,7 +165,7 @@
 <!-- Sala -->
 <div id="view-room" class="shell" hidden>
   <header class="top">
-    <span class="brand"><span class="dot"></span>Telinha</span>
+    <span class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="19" rx="6" fill="none" stroke="currentColor" stroke-width="2.5"/><circle class="rec" cx="16" cy="14.5" r="3.4" fill="var(--accent)"/><path d="M11 28h10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Telinha do Croinga</span>
     <div class="toolbar">
       <span class="count" id="people-count"></span>
       <button class="btn" id="btn-leave" type="button">Sair</button>
@@ -133,16 +174,28 @@
 
   <div class="room">
     <section class="main">
+      <div class="passbox">
+        <span class="passlabel">A senha desta sala é</span>
+        <div class="passrow">
+          <output id="room-pass" class="passval" aria-live="off">••••••</output>
+          <button class="iconbtn" id="btn-eye" type="button" aria-pressed="false" aria-label="Mostrar senha" title="Mostrar senha"></button>
+        </div>
+      </div>
       <div class="toolbar">
         <button class="btn primary" id="btn-share" type="button">Transmitir minha tela</button>
         <label class="sr" for="preset">Qualidade da transmissão</label>
         <select id="preset"></select>
+        <label class="sr" for="codec">Codec de vídeo</label>
+        <select id="codec"></select>
         <span class="note" id="share-info" role="status"></span>
       </div>
       <p class="note" id="audio-note" hidden>Sua transmissão está sem áudio. Para enviar o som, marque a opção de compartilhar áudio na janela em que você escolhe a tela (no Chrome isso vale para abas e, no Windows, para a tela inteira).</p>
       <div class="people" id="people"></div>
       <div class="tiles" id="tiles"></div>
-      <div class="empty" id="empty">Ninguém está transmitindo agora. Clique em <strong>Transmitir minha tela</strong> para começar.</div>
+      <div class="empty" id="empty">
+        <svg viewBox="0 0 64 48" aria-hidden="true"><rect x="4" y="4" width="56" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M26 17l14 8-14 8z" fill="currentColor"/><path d="M22 44h20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <p>Ninguém está transmitindo agora.<br>Clique em <strong>Transmitir minha tela</strong> para começar.</p>
+      </div>
     </section>
 
     <aside class="chat">
@@ -162,14 +215,22 @@
 
 const PEER_PREFIX = 'telinha-'; // pode trocar; a senha da sala é o que realmente separa a sua sala das outras
 const MAX_SLOTS = 8;            // número máximo de pessoas na sala
-const BASE_TITLE = 'Telinha';
+const BASE_TITLE = 'Telinha do Croinga';
 
 const PRESETS = {
   jogo:        { label: 'Jogo, fluido (60 fps, 8 Mbps)',             fps: 60, kbps: 8000,  hint: 'motion' },
-  jogo12:      { label: 'Jogo, máxima qualidade (60 fps, 12 Mbps)',  fps: 60, kbps: 12000, hint: 'motion' },
+  jogo12:      { label: 'Jogo, máxima qualidade (60 fps, 12 Mbps)',  fps: 60, kbps: 12000, hint: 'motion', keepRes: true },
   equilibrado: { label: 'Equilibrado (30 fps, 3 Mbps)',             fps: 30, kbps: 3000, hint: 'motion' },
   leve:        { label: 'Leve, internet fraca (30 fps, 1,5 Mbps)',  fps: 30, kbps: 1500, hint: 'motion' },
   nitido:      { label: 'Texto e slides, nítido (15 fps, 2 Mbps)',  fps: 15, kbps: 2000, hint: 'detail' },
+};
+
+// O codec é o "formato" do vídeo. VP9 entrega imagem mais nítida com a mesma taxa, mas exige mais do processador.
+// Se o PC engasgar enquanto transmite (principalmente jogando), troque para H.264.
+const CODECS = {
+  vp9:  'VP9 (melhor qualidade)',
+  h264: 'H.264 (mais leve para o PC)',
+  vp8:  'VP8 (mais compatível)',
 };
 
 const $ = id => document.getElementById(id);
@@ -189,9 +250,67 @@ function cyrb53(str, seed = 0) {
   return 4294967296 * (2097151 & h2) + (h1 >>> 0);
 }
 function cleanName(s) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+// Cada pessoa ganha sempre a mesma cor, calculada a partir do nome (bolinha na lista e nome no chat).
+function colorOf(name) { return 'hsl(' + (cyrb53(String(name)) % 360) + ' 65% 68%)'; }
 function hhmm() { return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
 function idFor(key, slot) { return PEER_PREFIX + key + '-' + slot; }
 function slotOf(id) { return parseInt(id.slice(id.lastIndexOf('-') + 1), 10); }
+
+// Coloca o codec escolhido na frente da lista de formatos oferecidos ao outro navegador.
+function preferCodec(sdp, codec) {
+  const want = String(codec || '').toUpperCase();
+  const lines = sdp.split('\r\n');
+  const mIdx = lines.findIndex(l => l.startsWith('m=video'));
+  if (!want || mIdx < 0) return sdp;
+  const name = {};  // número do formato -> nome
+  const apt = {};   // formato de reenvio (RTX) -> formato que ele protege
+  for (const l of lines) {
+    let m = /^a=rtpmap:(\d+) ([^/]+)\//.exec(l);
+    if (m) name[m[1]] = m[2].toUpperCase();
+    m = /^a=fmtp:(\d+) .*apt=(\d+)/.exec(l);
+    if (m) apt[m[1]] = m[2];
+  }
+  const parts = lines[mIdx].split(' ');
+  const pts = parts.slice(3);
+  const first = pts.filter(pt => name[pt] === want || (name[pt] === 'RTX' && name[apt[pt]] === want));
+  if (!first.length) return sdp;
+  const rest = pts.filter(pt => !first.includes(pt));
+  lines[mIdx] = parts.slice(0, 3).concat(first, rest).join(' ');
+  return lines.join('\r\n');
+}
+
+// Pede ao emissor que comece a enviar já numa taxa alta, em vez de subir devagar a partir de ~300 kbps.
+// Quem recebe a chamada escreve isso na própria resposta, que é o que o emissor lê.
+function withStartBitrate(sdp, kbps) {
+  const lines = sdp.split('\r\n');
+  const start = lines.findIndex(l => l.startsWith('m=video'));
+  if (start < 0) return sdp;
+  let end = lines.findIndex((l, i) => i > start && l.startsWith('m='));
+  if (end < 0) end = lines.length;
+  const skip = new Set(['RTX', 'RED', 'ULPFEC', 'FLEXFEC-03']);
+  const codecPts = [];
+  for (let i = start; i < end; i++) {
+    const m = /^a=rtpmap:(\d+) ([^/]+)\//.exec(lines[i]);
+    if (m && !skip.has(m[2].toUpperCase())) codecPts.push(m[1]);
+  }
+  const extra = 'x-google-start-bitrate=' + kbps;
+  const hasFmtp = pt => lines.some((l, j) => j >= start && j < end && l.startsWith('a=fmtp:' + pt + ' '));
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i];
+    const inside = i >= start && i < end;
+    if (inside) {
+      const f = /^a=fmtp:(\d+) (.*)$/.exec(line);
+      if (f && codecPts.includes(f[1]) && !f[2].includes('x-google-start-bitrate')) line += ';' + extra;
+    }
+    out.push(line);
+    if (inside) {
+      const m = /^a=rtpmap:(\d+) /.exec(lines[i]);
+      if (m && codecPts.includes(m[1]) && !hasFmtp(m[1])) out.push('a=fmtp:' + m[1] + ' ' + extra);
+    }
+  }
+  return out.join('\r\n');
+}
 
 function show(view) {
   $('view-join').hidden = view !== 'join';
@@ -219,6 +338,12 @@ for (const [key, p] of Object.entries(PRESETS)) {
   o.textContent = p.label;
   if (key === 'equilibrado') o.selected = true;
   $('preset').append(o);
+}
+for (const [key, label] of Object.entries(CODECS)) {
+  const o = document.createElement('option');
+  o.value = key;
+  o.textContent = label;
+  $('codec').append(o);
 }
 
 /* -------------------------------- chat ---------------------------------- */
@@ -263,6 +388,7 @@ function chatLine(who, text, mine) {
   head.className = 'msg-head';
   const n = document.createElement('span');
   n.className = 'who' + (mine ? ' me' : '');
+  if (!mine) n.style.color = colorOf(who);
   n.textContent = who;
   const t = document.createElement('time');
   t.textContent = hhmm();
@@ -447,7 +573,23 @@ function onPeerError(err) {
 
 /* --------------------------- entrar e sair da sala ----------------------- */
 
-async function enterRoom(name, pass) {
+const EYE_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.9 10.9 0 0 1 12 5c7 0 11 7 11 7a19.5 19.5 0 0 1-3.17 4.19"/><path d="M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+let roomPassText = '';
+let passShown = false;
+
+function renderPass() {
+  const btn = $('btn-eye');
+  $('room-pass').textContent = passShown ? roomPassText : '•'.repeat(Math.min(Math.max(roomPassText.length, 6), 24));
+  btn.innerHTML = passShown ? EYE_OFF : EYE_ON; // ícones fixos, sem conteúdo de usuário
+  const label = passShown ? 'Ocultar senha' : 'Mostrar senha';
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
+  btn.setAttribute('aria-pressed', String(passShown));
+}
+$('btn-eye').addEventListener('click', () => { passShown = !passShown; renderPass(); });
+
+async function enterRoom(name, pass, passText) {
   const key = cyrb53('telinha:' + pass).toString(36);
   const { peer, slot } = await claimSlot(key);
   me = { peer, slot, name, key };
@@ -461,6 +603,9 @@ async function enterRoom(name, pass) {
   sys('Você entrou como ' + name + '.');
   sys('O chat não guarda histórico: quem entra depois não vê o que foi dito antes.');
   show('room');
+  roomPassText = passText || '';
+  passShown = false;
+  renderPass();
   renderPeople();
   updateShareUi();
   updateEmpty();
@@ -483,6 +628,8 @@ function leaveRoom(msg) {
   }
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   document.title = BASE_TITLE;
+  roomPassText = '';
+  passShown = false;
   show('join');
   joinMsg(msg || '');
 }
@@ -509,14 +656,15 @@ $('join-form').addEventListener('submit', async e => {
     return;
   }
   const name = cleanName($('name').value);
-  const pass = $('pass').value.trim().toLowerCase();
+  const passText = $('pass').value.trim();
+  const pass = passText.toLowerCase();
   if (!name || !pass) { joinMsg('Preencha o seu nome e a senha da sala.'); return; }
   try { localStorage.setItem('telinha:nome', name); } catch {}
   const btn = $('btn-join');
   btn.disabled = true;
   btn.textContent = 'Entrando…';
   try {
-    await enterRoom(name, pass);
+    await enterRoom(name, pass, passText);
   } catch (err) {
     joinMsg(explain(err));
   }
@@ -533,9 +681,13 @@ function renderPeople() {
   if (!me) return;
   const box = $('people');
   box.replaceChildren();
-  const add = (label, sharing) => {
+  const add = (label, sharing, who) => {
     const c = document.createElement('span');
     c.className = 'chip';
+    const av = document.createElement('span');
+    av.className = 'avatar';
+    av.style.background = colorOf(who);
+    c.append(av);
     if (sharing) {
       const d = document.createElement('span');
       d.className = 'live';
@@ -545,9 +697,9 @@ function renderPeople() {
     c.append(document.createTextNode(label));
     box.append(c);
   };
-  add(me.name + ' (você)', !!shareStream);
+  add(me.name + ' (você)', !!shareStream, me.name);
   const others = [...peers.values()].filter(e => e.announced).sort((a, b) => a.slot - b.slot);
-  for (const e of others) add(e.name || 'Alguém', e.sharing);
+  for (const e of others) add(e.name || 'Alguém', e.sharing, e.name || 'Alguém');
   const n = 1 + others.length;
   $('people-count').textContent = n === 1 ? 'Só você na sala' : n + ' pessoas na sala';
 }
@@ -649,7 +801,11 @@ function removeTile(key, call) {
 
 // Alguém começou a me enviar a tela dele.
 function onCall(call) {
-  call.answer();
+  const asked = Number(call.metadata && call.metadata.kbps) || 0;
+  const startKbps = Math.round(Math.min(Math.max(asked, 0), 20000) * 0.7);
+  call.answer(undefined, {
+    sdpTransform: sdp => (startKbps >= 500 ? withStartBitrate(sdp, startKbps) : sdp),
+  });
   call.on('stream', stream => addTile(call.peer, stream, call));
   call.on('close', () => removeTile(call.peer, call));
   call.on('error', () => removeTile(call.peer, call));
@@ -659,7 +815,12 @@ function onCall(call) {
 
 function callPeer(entry) {
   if (!shareStream || !me || outCalls.has(entry.id)) return;
-  const call = me.peer.call(entry.id, shareStream);
+  const kbps = PRESETS[$('preset').value].kbps;
+  const codec = $('codec').value;
+  const call = me.peer.call(entry.id, shareStream, {
+    metadata: { kbps },
+    sdpTransform: sdp => preferCodec(sdp, codec),
+  });
   if (!call) return;
   outCalls.set(entry.id, call);
   const forget = () => {
@@ -679,14 +840,26 @@ function callPeer(entry) {
 async function applyBitrate(call) {
   const pc = call.peerConnection;
   if (!pc) return;
-  const kbps = PRESETS[$('preset').value].kbps;
+  const p = PRESETS[$('preset').value];
   for (const sender of pc.getSenders()) {
     if (!sender.track || sender.track.kind !== 'video') continue;
     try {
-      const params = sender.getParameters();
+      let params = sender.getParameters();
       if (!params.encodings || !params.encodings.length) params.encodings = [{}];
-      params.encodings[0].maxBitrate = kbps * 1000;
-      await sender.setParameters(params);
+      const enc = params.encodings[0];
+      enc.maxBitrate = p.kbps * 1000;
+      enc.maxFramerate = p.fps;
+      enc.scaleResolutionDownBy = 1; // nunca reduzir a resolução por conta própria
+      if (p.keepRes) params.degradationPreference = 'maintain-resolution';
+      try {
+        await sender.setParameters(params);
+      } catch {
+        // se o navegador recusar algum ajuste extra, tenta só com o essencial
+        params = sender.getParameters();
+        if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+        params.encodings[0].maxBitrate = p.kbps * 1000;
+        await sender.setParameters(params);
+      }
     } catch (e) { console.warn('Não deu para ajustar a taxa de bits', e); }
   }
 }
@@ -764,6 +937,13 @@ $('btn-share').addEventListener('click', () => {
   if (shareStream) stopShare(true); else startShare();
 });
 $('preset').addEventListener('change', applyPreset);
+$('codec').addEventListener('change', () => {
+  // o codec é combinado quando a chamada começa, então as chamadas em andamento são refeitas
+  if (!shareStream) return;
+  for (const c of outCalls.values()) c.close();
+  outCalls.clear();
+  for (const e of peers.values()) callPeer(e);
+});
 </script>
 </body>
 </html>
