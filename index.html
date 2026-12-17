@@ -433,10 +433,8 @@
   [data-skin="chuva"] .tool-title,[data-skin="chuva"] .act-name{font-weight:700;letter-spacing:.03em}
   [data-skin="chuva"] .scard{background:#0f1522;border-color:#2a3a55}
 
-  /* imagem do usuário sentada em cima do chat */
-  .chat-topo{position:absolute;bottom:calc(100% - 4px);left:50%;transform:translateX(-50%);height:100px;max-width:92%;width:auto;object-fit:contain;pointer-events:none;z-index:4}
-  .chat.tem-topo{overflow:visible;top:110px;height:calc(100vh - 190px)}
-  @media (max-width:900px){ .chat.tem-topo{top:auto;margin-top:100px;height:420px} }
+  /* imagem do tema ao lado da lanterna no cabeçalho */
+  .chat-topo{display:inline-block;position:static;transform:none;height:clamp(42px,3.2vw,54px);max-width:88px;width:auto;object-fit:contain;pointer-events:none;flex-shrink:0;vertical-align:middle;margin-left:-.3rem}
   @media (max-width:520px){ [data-skin="chuva"] .brand{font-size:1.05rem;white-space:nowrap;letter-spacing:.03em} }
   /* ---------- Davs: vermelho, dados e fantasia medieval ---------- */
   :root[data-skin="davs"]{
@@ -608,7 +606,7 @@
 <!-- Sala -->
 <div id="view-room" class="shell" hidden>
   <header class="top">
-    <span class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="19" rx="6" fill="none" stroke="currentColor" stroke-width="2.5"/><circle class="rec" cx="16" cy="14.5" r="3.4" fill="var(--accent)"/><path d="M11 28h10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Telinha do Croinga<span class="mascot" aria-hidden="true"></span></span>
+    <span class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="19" rx="6" fill="none" stroke="currentColor" stroke-width="2.5"/><circle class="rec" cx="16" cy="14.5" r="3.4" fill="var(--accent)"/><path d="M11 28h10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Telinha do Croinga<span class="mascot" aria-hidden="true"></span><img class="chat-topo" id="chat-topo" alt="" hidden></span>
     <div class="toolbar">
       <div class="skins" role="group" aria-label="Tema do site"></div>
       <span class="count" id="people-count"></span>
@@ -705,7 +703,6 @@
     </section>
 
     <aside class="chat">
-      <img class="chat-topo" id="chat-topo" alt="" hidden>
       <h2>Chat</h2>
       <ol id="log" aria-live="polite"></ol>
       <div class="reply-bar" id="reply-bar" hidden>
@@ -964,7 +961,7 @@ $('codec').addEventListener('change', () => { try { localStorage.setItem('telinh
 // Dica: para os cantos e o título, use PNG com fundo transparente.
 const MINHAS_IMAGENS = {
   chuva: {
-    emCimaDoChat: 'imagens/banco.png',  // imagem sentada em cima da caixa do chat
+    emCimaDoChat: 'imagens/banco.png',  // imagem ao lado da lanterna no cabeçalho
     cantoCima: '',     // canto de cima, à direita da tela
     cantoBaixo: '',    // canto de baixo, à esquerda da tela
     titulo: '',        // ao lado do nome do site
@@ -980,10 +977,10 @@ function aplicarMinhasImagens(id) {
     if (imgs[k]) root.setProperty(v, url(imgs[k])); else root.removeProperty(v);
   }
   // um véu escuro por cima da imagem de fundo, para o texto continuar legível
-  // imagem em cima do chat (se o arquivo não carregar, ela some sozinha)
-  const topo = document.getElementById('chat-topo'), chat = document.querySelector('.chat');
-  if (topo && chat) {
-    const mostrar = on => { topo.hidden = !on; chat.classList.toggle('tem-topo', on); };
+  // imagem no cabeçalho (se o arquivo não carregar, ela some sozinha)
+  const topo = document.getElementById('chat-topo');
+  if (topo) {
+    const mostrar = on => { topo.hidden = !on; };
     topo.onerror = () => mostrar(false);
     if (imgs.emCimaDoChat) { topo.src = imgs.emCimaDoChat; mostrar(true); }
     else { topo.removeAttribute('src'); mostrar(false); }
