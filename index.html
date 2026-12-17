@@ -433,9 +433,13 @@
   [data-skin="chuva"] .tool-title,[data-skin="chuva"] .act-name{font-weight:700;letter-spacing:.03em}
   [data-skin="chuva"] .scard{background:#0f1522;border-color:#2a3a55}
 
-  /* imagem do tema ao lado da lanterna no cabeçalho */
-  .chat-topo{display:inline-block;position:static;transform:none;height:clamp(42px,3.2vw,54px);max-width:88px;width:auto;object-fit:contain;pointer-events:none;flex-shrink:0;vertical-align:middle;margin-left:-.3rem}
-  @media (max-width:520px){ [data-skin="chuva"] .brand{font-size:1.05rem;white-space:nowrap;letter-spacing:.03em} }
+  /* imagem do tema apoiada na barra do cabeçalho, ao lado da lanterna */
+  [data-skin="chuva"] .brand{position:relative;padding-right:96px}
+  .chat-topo{display:block;position:absolute;left:calc(100% - 96px + .5rem);bottom:-18px;transform:none;height:68px;max-width:84px;width:auto;object-fit:contain;pointer-events:none;z-index:5}
+  @media (max-width:520px){
+    [data-skin="chuva"] .brand{font-size:1.05rem;white-space:nowrap;letter-spacing:.03em;padding-right:78px}
+    .chat-topo{left:calc(100% - 78px + .4rem);bottom:-12px;height:48px;max-width:60px}
+  }
   /* ---------- Davs: vermelho, dados e fantasia medieval ---------- */
   :root[data-skin="davs"]{
     --bg:#120607;--panel:#1d0b0c;--panel-2:#26100f;--line:#4a1f1c;--fg:#f5e6cf;--muted:#c2a78b;
