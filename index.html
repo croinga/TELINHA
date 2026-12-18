@@ -6,7 +6,7 @@
 <title>Telinha do Croinga</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&family=Cinzel:wght@600;700;800&family=Alegreya+Sans:wght@400;500;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,600;1,6..96,800&family=Manrope:wght@500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&family=Cinzel:wght@600;700;800&family=Alegreya+Sans:wght@400;500;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,600;1,6..96,800&family=Manrope:wght@500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Marcellus&family=Outfit:wght@400;500;600;700&display=swap">
 <script>try{document.documentElement.dataset.skin=localStorage.getItem("telinha:tema")||"mayara"}catch(e){document.documentElement.dataset.skin="mayara"}</script>
 <style>
   /* Layout: palco de transmissões à esquerda (grade de telas), chat fixo à direita; empilha no celular.
@@ -504,6 +504,62 @@
   [data-skin="glam"] .who.me{color:#ff7ae6}
   [data-skin="glam"] .quote{border-left-color:#ff4fd8}
   [data-skin="glam"] .passval{color:#ff7ae6}
+
+  /* ---------- João: Abyssal Ink — ateliê arcano, tinta verde-azulada (desenhos originais) ---------- */
+  :root[data-skin="joao"]{
+    --ink:#101D25;--hwei:#164448;--emerald:#247477;--pigment:#65BDB1;--melancholy:#293247;--copper:#B47B51;--paper:#C3D2CA;
+    --bg:#101D25;--panel:#17242f;--panel-2:#1d2c38;--line:rgba(101,189,177,.18);--fg:#C3D2CA;--muted:#8aa09c;
+    --accent:#247477;--accent-ink:#eaf4ef;--link:#65BDB1;--good:#65BDB1;--radius:10px;
+    --display:"Marcellus","Cormorant Garamond",Georgia,serif;--sans:"Outfit",system-ui,sans-serif}
+  [data-skin="joao"] body{background-color:#101D25;
+    background-image:radial-gradient(60% 45% at 100% 0%,rgba(36,116,119,.22),transparent 70%),
+      radial-gradient(55% 40% at 0% 100%,rgba(22,68,72,.45),transparent 70%),
+      radial-gradient(40% 30% at 15% 10%,rgba(41,50,71,.5),transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320'%3E %3Cg fill='%2365BDB1'%3E %3Cpath opacity='.05' d='M58 70c14-22 46-18 52 4s-10 26 2 40-14 30-34 20-40-4-38-28 6-20 18-36z'/%3E %3Ccircle opacity='.07' cx='124' cy='60' r='4'/%3E%3Ccircle opacity='.06' cx='134' cy='74' r='2.2'/%3E %3Cpath opacity='.04' d='M210 210c22-10 52 4 50 28s-26 20-30 34-34 14-36-8-6-44 16-54z'/%3E %3Ccircle opacity='.07' cx='180' cy='276' r='3'/%3E%3Ccircle opacity='.05' cx='272' cy='196' r='2'/%3E %3C/g%3E %3Cg fill='%23C3D2CA'%3E%3Ccircle opacity='.18' cx='250' cy='60' r='1'/%3E%3Ccircle opacity='.14' cx='40' cy='230' r='.9'/%3E%3Ccircle opacity='.16' cx='150' cy='170' r='.8'/%3E%3Ccircle opacity='.12' cx='300' cy='290' r='1'/%3E%3C/g%3E %3C/svg%3E");
+    background-size:auto,auto,auto,320px 320px;background-attachment:fixed}
+  /* névoa de pigmento: duas manchas suaves que respiram devagar */
+  [data-skin="joao"] body::before{content:"";position:fixed;inset:-10%;pointer-events:none;z-index:0;
+    background:radial-gradient(30% 22% at 78% 22%,rgba(101,189,177,.09),transparent 70%),
+               radial-gradient(28% 24% at 22% 78%,rgba(36,116,119,.12),transparent 70%)}
+  @media (prefers-reduced-motion:no-preference){
+    [data-skin="joao"] body::before{animation:nevoa-joao 28s ease-in-out infinite alternate}
+    @keyframes nevoa-joao{from{transform:translate(0,0) scale(1);opacity:.75}to{transform:translate(-3%,2%) scale(1.06);opacity:1}}
+  }
+  [data-skin="joao"] .mascot{width:1.4em;height:1.4em;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E %3Cpath d='M8 50c8-9 18-6 26-11s10-13 18-15' fill='none' stroke='%23247477' stroke-width='5' stroke-linecap='round' opacity='.85'/%3E %3Ccircle cx='12' cy='57' r='3' fill='%2365BDB1'/%3E%3Ccircle cx='20' cy='58.5' r='1.6' fill='%2365BDB1' opacity='.8'/%3E %3Cg transform='rotate(40 40 30)'%3E %3Crect x='36' y='-2' width='8' height='30' rx='4' fill='%23293247' stroke='%23C3D2CA' stroke-width='1.2'/%3E %3Crect x='35' y='26' width='10' height='7' rx='1.5' fill='%23B47B51'/%3E %3Cpath d='M35 33h10c0 9-3 15-5 19c-2-4-5-10-5-19z' fill='%2365BDB1'/%3E %3Cpath d='M40 40c0 6-1 9-2 11' stroke='%23164448' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E %3C/g%3E%3C/svg%3E")}
+  [data-skin="joao"] .brand{font-weight:400;letter-spacing:.01em;color:#C3D2CA;text-shadow:0 0 22px rgba(101,189,177,.28)}
+  [data-skin="joao"] .logo{color:#65BDB1}
+  [data-skin="joao"] h1{font-weight:400;letter-spacing:0;color:#d6e2dc}
+  [data-skin="joao"] :is(.uno-title,.act-name,.tool-title,.uwin){font-weight:400}
+  [data-skin="joao"] :is(.card,.main > .toolbar,.chat,.empty){background:linear-gradient(160deg,rgba(41,50,71,.92),rgba(23,36,47,.94));
+    border:1px solid rgba(101,189,177,.16);box-shadow:0 18px 40px rgba(4,10,14,.55),inset 0 1px 0 rgba(195,210,202,.05)}
+  [data-skin="joao"] .chat h2{font-family:var(--display);font-weight:400;font-size:1.3rem;letter-spacing:.04em;color:#C3D2CA;
+    background:linear-gradient(90deg,rgba(22,68,72,.85),rgba(22,68,72,.25));border-bottom:1px solid rgba(101,189,177,.16)}
+  [data-skin="joao"] .btn{border-radius:8px;transition:background .25s,border-color .25s,box-shadow .25s,color .25s}
+  [data-skin="joao"] .btn.primary{background:#247477;border:1px solid rgba(101,189,177,.45);color:#eaf4ef;box-shadow:0 4px 14px rgba(4,10,14,.4)}
+  [data-skin="joao"] .btn.primary:hover:not(:disabled){filter:none;background:#2a8285;box-shadow:0 0 0 1px rgba(101,189,177,.35),0 0 18px rgba(101,189,177,.22)}
+  [data-skin="joao"] .btn:not(.primary):not(.stop){background:#164448;border-color:rgba(101,189,177,.2);color:#C3D2CA}
+  [data-skin="joao"] .btn:not(.primary):not(.stop):hover{border-color:#65BDB1}
+  [data-skin="joao"] .btn.stop{background:#2a1d1a;border-color:rgba(180,123,81,.55);color:#e0b291}
+  [data-skin="joao"] :is(.btn,input,select,.tbtn,.iconbtn,.skin-btn,.act-card,.stk):focus-visible{outline-color:#65BDB1}
+  [data-skin="joao"] :is(input[type=text],input[type=password],select){background:#0c171e;border-color:rgba(101,189,177,.2);border-radius:8px}
+  [data-skin="joao"] :is(input[type=text],input[type=password],select):hover{border-color:rgba(101,189,177,.45)}
+  [data-skin="joao"] .icon-grid label{background:#0c171e;border-color:rgba(101,189,177,.18);border-radius:8px}
+  [data-skin="joao"] .icon-grid input:checked + label{border-color:#65BDB1;background:rgba(101,189,177,.14);box-shadow:0 0 0 1px #65BDB1}
+  [data-skin="joao"] .live{background:#65BDB1;box-shadow:0 0 0 3px rgba(101,189,177,.22)}
+  [data-skin="joao"] .tile-name::before{background:#65BDB1}
+  [data-skin="joao"] .chip{background:#17242f;border-color:rgba(101,189,177,.18)}
+  [data-skin="joao"] .tile{border:1px solid rgba(101,189,177,.35);border-radius:10px;box-shadow:0 0 0 4px #101D25,0 0 0 5px rgba(22,68,72,.9),0 16px 36px rgba(4,10,14,.6)}
+  [data-skin="joao"] .tile-name{font-family:var(--display);letter-spacing:.02em}
+  [data-skin="joao"] .who.me{color:#65BDB1}
+  [data-skin="joao"] .quote{border-left-color:#247477;background:rgba(36,116,119,.12)}
+  [data-skin="joao"] .passval{color:#B47B51}
+  [data-skin="joao"] .act-card{background:#1d2c38;border-color:rgba(101,189,177,.16)}
+  [data-skin="joao"] .act-card:hover{border-color:#65BDB1}
+  [data-skin="joao"] .scard{background:#17242f;border-color:rgba(101,189,177,.18)}
+  [data-skin="joao"] .skins{background:#164448;border-color:rgba(101,189,177,.22)}
+  [data-skin="joao"] .skin-btn{color:#9fb6b1}
+  [data-skin="joao"] .skin-btn[aria-pressed="true"]{background:#247477;color:#eaf4ef;box-shadow:0 0 10px rgba(101,189,177,.25)}
+  [data-skin="joao"] ::selection{background:rgba(101,189,177,.35);color:#eaf4ef}
   /* ============================ CroingUNO ============================ */
   .btn.hot{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
   .uno{display:grid;gap:12px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-width:0}
@@ -992,7 +1048,7 @@ function aplicarMinhasImagens(id) {
   if (imgs.fundo) root.setProperty('--img-fundo-veu', 'linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55))');
   else root.removeProperty('--img-fundo-veu');
 }
-const SKINS = [['mayara', '🐸', 'Mayara'], ['davs', '🎲', 'Davs'], ['glam', '🪩', 'Glam'], ['chuva', '🌧️', 'Chuva']];
+const SKINS = [['mayara', '🐸', 'Mayara'], ['davs', '🎲', 'Davs'], ['glam', '🪩', 'Glam'], ['chuva', '🌧️', 'Chuva'], ['joao', '🖌️', 'João']];
 function applySkin(id) {
   if (!SKINS.some(s => s[0] === id)) id = 'mayara';
   document.documentElement.dataset.skin = id;
