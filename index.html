@@ -112,6 +112,8 @@
   .set-field{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:10px}
   .set-field label{margin:0;color:var(--fg);font-weight:700;font-size:.95rem}
   .set-field select{width:100%;min-width:0}
+  .set-check{display:flex;align-items:flex-start;gap:.55rem;margin:.2rem 0 0;font-size:.9rem;color:var(--fg);cursor:pointer;line-height:1.4}
+  .set-check input{margin-top:.2rem;flex-shrink:0;width:1.05rem;height:1.05rem;accent-color:var(--accent)}
   .iconbtn{display:inline-grid;place-items:center;width:2.2rem;height:2.2rem;flex-shrink:0;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);cursor:pointer}
   .iconbtn:hover{border-color:#464c5c}
   .iconbtn svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -724,7 +726,7 @@
           </button>
         </div>
       </section>
-      <p class="note" id="audio-note" hidden>Sua transmissão está sem áudio. Para enviar o som, marque a opção de compartilhar áudio na janela em que você escolhe a tela (no Chrome isso vale para abas e, no Windows, para a tela inteira).</p>
+      <p class="note" id="audio-note" hidden>Sua transmissão está sem áudio. Para enviar o som, marque a opção de compartilhar áudio na janela em que você escolhe a tela. Em <b>Janela</b> vai só o som daquele programa; em <b>Tela inteira</b>, o som do PC todo (se não estiver bloqueado em ⚙️ Configurações).</p>
       <div class="people" id="people"></div>
       <section class="uno" id="uno" aria-label="CroingUNO" hidden></section>
       <section class="tool-panel" id="sfx-panel" aria-label="Mesa de sons" hidden>
@@ -800,6 +802,11 @@
           <select id="codec"></select>
         </div>
         <p class="hint">Vale para a sua transmissão e pode ser trocado enquanto você transmite. Se o PC engasgar, use H.264 ou uma qualidade mais leve. Quem assiste não precisa mexer aqui.</p>
+        <label class="set-check" for="no-system-audio">
+          <input type="checkbox" id="no-system-audio">
+          <span>Não enviar o som do PC inteiro quando eu transmitir a <b>tela inteira</b>. Use se a galera estiver ouvindo o Discord ou a própria voz de volta.</span>
+        </label>
+        <p class="hint">Para mandar só o som do jogo, escolha <b>Janela</b> (o som sai só daquele programa) ou <b>Guia</b> do navegador. A <b>Tela inteira</b> pega o som de tudo que toca no PC, inclusive o Discord.</p>
       </section>
       <section class="set-sec">
         <h3>Ao assistir</h3>
@@ -2176,6 +2183,14 @@ function updateShareUi() {
   info.textContent += ' Qualidade: ' + PRESETS[$('preset').value].label + ', troque em ⚙️ Configurações.';
 }
 
+function semSomDoSistema() {
+  try { return localStorage.getItem('telinha:semsistema') === '1'; } catch { return false; }
+}
+$('no-system-audio').checked = semSomDoSistema();
+$('no-system-audio').addEventListener('change', () => {
+  try { localStorage.setItem('telinha:semsistema', $('no-system-audio').checked ? '1' : '0'); } catch {}
+});
+
 async function startShare() {
   if (shareStream || !me) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
@@ -2190,8 +2205,13 @@ async function startShare() {
       audio: {
         echoCancellation: false, noiseSuppression: false, autoGainControl: false,
         channelCount: { ideal: 2 }, sampleRate: { ideal: 48000 }, suppressLocalAudioPlayback: false,
+        // não captura o som desta própria aba (as transmissões e sons da Telinha), para ninguém se ouvir de volta
+        restrictOwnAudio: true,
       },
-      systemAudio: 'include',
+      // janela: só o som daquele programa (e não o do PC inteiro, que inclui o Discord)
+      windowAudio: 'window',
+      // tela inteira: o som do PC todo, a não ser que a pessoa tenha bloqueado nas configurações
+      systemAudio: semSomDoSistema() ? 'exclude' : 'include',
     });
   } catch (e) {
     err = e;
@@ -2206,6 +2226,13 @@ async function startShare() {
   }
   shareStream = stream;
   for (const a of stream.getAudioTracks()) { try { a.contentHint = 'music'; } catch {} }
+  // tela inteira com som: avisa que vai junto o som de tudo do PC (Discord incluso)
+  try {
+    const surf = stream.getVideoTracks()[0].getSettings().displaySurface;
+    if (surf === 'monitor' && stream.getAudioTracks().length) {
+      sys('Atenção: você está transmitindo a tela inteira com som, então vai junto o som de tudo do PC, inclusive Discord e chamadas. Se alguém se ouvir de volta, transmita só a janela do jogo ou bloqueie o som do PC em ⚙️ Configurações.');
+    }
+  } catch {}
   stream.getVideoTracks()[0].addEventListener('ended', () => stopShare(true));
   $('audio-note').hidden = stream.getAudioTracks().length > 0;
   addTile('me', stream, null);
