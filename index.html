@@ -635,6 +635,36 @@
     [data-skin="davs"] .brand,[data-skin="glam"] .brand,
     [data-skin="davs"] .narrow .brand,[data-skin="glam"] .narrow .brand{font-size:1.08rem;white-space:nowrap}
   }
+
+  /* ---------- Alastor: vermelho carmesim, rádio retrô e neon ---------- */
+  :root[data-skin="alastor"]{
+    --bg:#120305;--panel:#1f070a;--panel-2:#2c0a0f;--line:rgba(217,37,52,.28);--fg:#f5e6e8;--muted:#b88a8f;
+    --accent:#d92534;--accent-ink:#fff;--link:#ff5a67;--good:#ff5a67;--radius:8px;
+    --display:"Playfair Display","Cormorant Garamond",Georgia,serif;--sans:"Outfit",system-ui,sans-serif}
+  [data-skin="alastor"] body{background-color:#120305;
+    background-image:radial-gradient(60% 45% at 50% 0%,rgba(217,37,52,.22),transparent 70%),
+      radial-gradient(50% 40% at 0% 100%,rgba(120,10,20,.45),transparent 70%),
+      radial-gradient(45% 35% at 100% 100%,rgba(80,5,15,.5),transparent 70%);
+    background-attachment:fixed}
+  [data-skin="alastor"] .brand{color:#ff4d5c;text-shadow:0 0 18px rgba(217,37,52,.55)}
+  [data-skin="alastor"] .logo{color:#d92534}
+  [data-skin="alastor"] h1{color:#f5e6e8;letter-spacing:.02em}
+  [data-skin="alastor"] :is(.card,.main > .toolbar,.chat,.empty){background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.55)}
+  [data-skin="alastor"] .chat h2{color:#ff5a67;background:#26080c;letter-spacing:.06em;text-transform:uppercase}
+  [data-skin="alastor"] .btn.primary{background:linear-gradient(#e63240,#9e111d);border:1px solid #ff5a67;color:#fff;box-shadow:0 4px 14px rgba(217,37,52,.35)}
+  [data-skin="alastor"] .btn:not(.primary):not(.stop){background:#2c0a0f;border:1px solid #59161e;color:var(--fg)}
+  [data-skin="alastor"] .btn.stop{background:#3a0d12;color:#ff9aa2;border:1px solid #d92534}
+  [data-skin="alastor"] :is(input[type=text],input[type=password],select){background:#160406;border:1px solid #59161e;color:var(--fg)}
+  [data-skin="alastor"] .icon-grid label{background:#160406;border:1px solid #59161e}
+  [data-skin="alastor"] .chip{background:#1f070a;border:1px solid #59161e}
+  [data-skin="alastor"] .tile{border:2px solid #d92534;box-shadow:0 0 24px rgba(217,37,52,.28)}
+  [data-skin="alastor"] .tile-name{font-family:var(--display);letter-spacing:.03em}
+  [data-skin="alastor"] .who.me{color:#ff5a67}
+  [data-skin="alastor"] .quote{border-left-color:#d92534;background:rgba(217,37,52,.1)}
+  [data-skin="alastor"] .passval{color:#ff5a67}
+  [data-skin="alastor"] .skins{background:#1f070a;border:1px solid #59161e}
+  [data-skin="alastor"] .scard{background:linear-gradient(#26080c,#180507);border:1px solid #59161e}
+
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
@@ -1055,7 +1085,7 @@ function aplicarMinhasImagens(id) {
   if (imgs.fundo) root.setProperty('--img-fundo-veu', 'linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55))');
   else root.removeProperty('--img-fundo-veu');
 }
-const SKINS = [['mayara', '🐸', 'Mayara'], ['davs', '🎲', 'Davs'], ['glam', '🪩', 'Glam'], ['chuva', '🌧️', 'Chuva'], ['joao', '🖌️', 'João']];
+const SKINS = [['mayara', '🐸', 'Mayara'], ['davs', '🎲', 'Davs'], ['glam', '🪩', 'Glam'], ['chuva', '🌧️', 'Chuva'], ['joao', '🖌️', 'João'], ['alastor', '📻', 'Alastor']];
 function applySkin(id) {
   if (!SKINS.some(s => s[0] === id)) id = 'mayara';
   document.documentElement.dataset.skin = id;
