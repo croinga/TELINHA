@@ -6,7 +6,7 @@
 <title>Telinha do Croinga</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&family=Cinzel:wght@600;700;800&family=Alegreya+Sans:wght@400;500;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,600;1,6..96,800&family=Manrope:wght@500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Marcellus&family=Outfit:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&family=Cinzel:wght@600;700;800&family=Alegreya+Sans:wght@400;500;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,600;1,6..96,800&family=Manrope:wght@500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Marcellus&family=Outfit:wght@400;500;600;700&family=Limelight&family=Josefin+Sans:wght@400;600;700&display=swap">
 <script>try{document.documentElement.dataset.skin=localStorage.getItem("telinha:tema")||"mayara"}catch(e){document.documentElement.dataset.skin="mayara"}</script>
 <style>
   /* Layout: palco de transmissões à esquerda (grade de telas), chat fixo à direita; empilha no celular.
@@ -442,6 +442,55 @@
     [data-skin="chuva"] .brand{font-size:1.05rem;white-space:nowrap;letter-spacing:.03em;padding-right:78px}
     .chat-topo{left:calc(100% - 78px + .4rem);bottom:-12px;height:48px;max-width:60px}
   }
+
+  /* ---------- Alastor: rádio antigo, vermelho e dourado (o fundo vem da pasta imagens) ---------- */
+  :root[data-skin="alastor"]{
+    --bg:#0e0405;--panel:#160709;--panel-2:#1f0a0c;--line:rgba(200,149,74,.28);--fg:#f3e2c7;--muted:#b9978a;
+    --accent:#b3141c;--accent-ink:#fff4e0;--link:#f0b85a;--good:#c8954a;--radius:4px;
+    --display:"Limelight","Cinzel",Georgia,serif;--sans:"Josefin Sans",system-ui,sans-serif}
+  [data-skin="alastor"] body{background-color:#0e0405;
+    background-image:linear-gradient(rgba(14,4,5,.30),rgba(14,4,5,.30)),var(--img-fundo,radial-gradient(60% 50% at 15% 60%,rgba(179,20,28,.25),transparent 70%)),radial-gradient(70% 60% at 50% 50%,#1a0608,#0e0405);
+    background-size:cover,cover,auto;background-position:center,left center,center;background-repeat:no-repeat;background-attachment:fixed}
+  [data-skin="alastor"] .mascot{width:1.4em;height:1.4em;background-image:var(--img-titulo,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E %3Cpath d='M10 58V30C10 14 20 6 32 6s22 8 22 24v28z' fill='%233a0a0d' stroke='%23c8954a' stroke-width='2.5'/%3E %3Cpath d='M17 30c0-9 6.5-15 15-15s15 6 15 15' fill='none' stroke='%23c8954a' stroke-width='1.6'/%3E %3Cpath d='M19 30a13 13 0 0 1 26 0z' fill='%23f0b85a' opacity='.9'/%3E %3Cpath d='M32 30l7-9' stroke='%233a0a0d' stroke-width='1.6' stroke-linecap='round'/%3E %3Cg stroke='%238e0f16' stroke-width='1'%3E%3Cpath d='M22 27l1.5 1M26 21.5l1 1.3M32 19.5v1.6M38 21.5l-1 1.3M42 27l-1.5 1'/%3E%3C/g%3E %3Crect x='16' y='36' width='32' height='14' rx='2' fill='%231a0608' stroke='%23c8954a' stroke-width='1.2'/%3E %3Cg stroke='%23b3141c' stroke-width='2'%3E%3Cpath d='M21 39v8M26 39v8M31 39v8M36 39v8M41 39v8'/%3E%3C/g%3E %3Ccircle cx='22' cy='54' r='1.8' fill='%23c8954a'/%3E%3Ccircle cx='42' cy='54' r='1.8' fill='%23c8954a'/%3E%3C/svg%3E"))}
+  [data-skin="alastor"] .brand{font-weight:400;letter-spacing:.05em;color:#f3e2c7;text-shadow:0 0 14px rgba(179,20,28,.85),0 0 32px rgba(240,184,90,.25)}
+  @media (prefers-reduced-motion:no-preference){
+    [data-skin="alastor"] .brand{animation:estatica-alastor 6s steps(1) infinite}
+    @keyframes estatica-alastor{0%,91%,100%{opacity:1}92%{opacity:.55}93%{opacity:1}95%{opacity:.75}96%{opacity:1}}
+  }
+  [data-skin="alastor"] .logo{color:#f0b85a}
+  [data-skin="alastor"] h1{font-weight:400;letter-spacing:.02em;color:#f3e2c7;text-shadow:0 0 18px rgba(179,20,28,.6)}
+  [data-skin="alastor"] :is(.uno-title,.act-name,.tool-title,.uwin){font-weight:400;letter-spacing:.03em}
+  [data-skin="alastor"] :is(.card,.main > .toolbar,.chat,.empty){background:linear-gradient(170deg,rgba(31,10,12,.95),rgba(18,6,7,.96));
+    border:1px solid rgba(200,149,74,.45);outline:1px solid rgba(200,149,74,.16);outline-offset:-6px;
+    box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 24px rgba(179,20,28,.12)}
+  [data-skin="alastor"] .chat h2{font-family:var(--display);font-weight:400;font-size:1.35rem;letter-spacing:.08em;color:#f0b85a;
+    background:linear-gradient(90deg,rgba(142,15,22,.55),rgba(142,15,22,.1));border-bottom:1px solid rgba(200,149,74,.35)}
+  [data-skin="alastor"] .btn{border-radius:3px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;font-size:.82rem}
+  [data-skin="alastor"] .btn.primary{background:linear-gradient(#c0161f,#7d0c12);border:1px solid #c8954a;color:#fff4e0;
+    box-shadow:inset 0 1px 0 rgba(255,220,170,.25),0 6px 18px rgba(179,20,28,.35)}
+  [data-skin="alastor"] .btn.primary:hover:not(:disabled){filter:brightness(1.12)}
+  [data-skin="alastor"] .btn:not(.primary):not(.stop){background:#1f0a0c;border:1px solid rgba(200,149,74,.4);color:#f3e2c7}
+  [data-skin="alastor"] .btn:not(.primary):not(.stop):hover{border-color:#f0b85a}
+  [data-skin="alastor"] .btn.stop{background:#2a0c0e;border-color:#c8954a;color:#f0b85a}
+  [data-skin="alastor"] :is(.btn,input,select,.tbtn,.iconbtn,.skin-btn,.act-card,.stk):focus-visible{outline-color:#f0b85a}
+  [data-skin="alastor"] :is(input[type=text],input[type=password],select){background:#0e0405;border:1px solid rgba(200,149,74,.3);border-radius:3px}
+  [data-skin="alastor"] .icon-grid label{background:#0e0405;border-color:rgba(200,149,74,.25);border-radius:3px}
+  [data-skin="alastor"] .icon-grid input:checked + label{border-color:#f0b85a;background:rgba(179,20,28,.25);box-shadow:0 0 0 1px #f0b85a}
+  [data-skin="alastor"] .live{background:#e01f2a;box-shadow:0 0 0 3px rgba(224,31,42,.25)}
+  [data-skin="alastor"] .chip{background:#160709;border-color:rgba(200,149,74,.28);border-radius:3px}
+  [data-skin="alastor"] .tile{border:1px solid #c8954a;border-radius:3px;box-shadow:0 0 0 4px #0e0405,0 0 0 5px rgba(200,149,74,.35),0 0 34px rgba(179,20,28,.3)}
+  [data-skin="alastor"] .tile-name{font-family:var(--display);font-weight:400;letter-spacing:.04em}
+  [data-skin="alastor"] .who.me{color:#f0b85a}
+  [data-skin="alastor"] .quote{border-left-color:#b3141c;background:rgba(179,20,28,.12)}
+  [data-skin="alastor"] .passval{color:#f0b85a}
+  [data-skin="alastor"] .act-card{background:#1f0a0c;border-color:rgba(200,149,74,.3);border-radius:3px}
+  [data-skin="alastor"] .act-card:hover{border-color:#f0b85a}
+  [data-skin="alastor"] .scard{background:rgba(22,7,9,.95);border-color:rgba(200,149,74,.3);border-radius:3px}
+  [data-skin="alastor"] .skins{background:#160709;border-color:rgba(200,149,74,.35);border-radius:3px}
+  [data-skin="alastor"] .skin-btn{color:#c9a99a;border-radius:2px}
+  [data-skin="alastor"] .skin-btn[aria-pressed="true"]{background:#b3141c;color:#fff4e0;box-shadow:0 0 10px rgba(179,20,28,.45)}
+  [data-skin="alastor"] ::selection{background:rgba(179,20,28,.55);color:#fff4e0}
+
   /* ---------- Davs: vermelho, dados e fantasia medieval ---------- */
   :root[data-skin="davs"]{
     --bg:#120607;--panel:#1d0b0c;--panel-2:#26100f;--line:#4a1f1c;--fg:#f5e6cf;--muted:#c2a78b;
@@ -1034,6 +1083,13 @@ const MINHAS_IMAGENS = {
     titulo: '',        // ao lado do nome do site
     fundo: '',         // papel de parede da sala inteira
   },
+  alastor: {
+    emCimaDoChat: '',
+    cantoCima: '',
+    cantoBaixo: '',
+    titulo: '',
+    fundo: 'imagens/alastor-bg.png',  // papel de parede do tema (suba este arquivo na pasta imagens)
+  },
 };
 function aplicarMinhasImagens(id) {
   const root = document.documentElement.style;
@@ -1055,7 +1111,7 @@ function aplicarMinhasImagens(id) {
   if (imgs.fundo) root.setProperty('--img-fundo-veu', 'linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55))');
   else root.removeProperty('--img-fundo-veu');
 }
-const SKINS = [['mayara', '🐸', 'Mayara'], ['davs', '🎲', 'Davs'], ['glam', '🪩', 'Glam'], ['chuva', '🌧️', 'Chuva'], ['joao', '🖌️', 'João']];
+const SKINS = [['mayara', '🐸', 'Mayara'], ['davs', '🎲', 'Davs'], ['glam', '🪩', 'Glam'], ['chuva', '🌧️', 'Chuva'], ['joao', '🖌️', 'João'], ['alastor', '📻', 'Alastor']];
 function applySkin(id) {
   if (!SKINS.some(s => s[0] === id)) id = 'mayara';
   document.documentElement.dataset.skin = id;
