@@ -137,6 +137,23 @@
   .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
   .tile{position:relative;margin:0;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;min-width:0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
   .tile video{width:100%;height:100%;object-fit:contain;display:block}
+  .tiles-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px;font-size:.88rem}
+  .tiles-bar[hidden]{display:none}
+  .tiles-bar label{font-weight:600}
+  .tiles-bar input[type=range]{width:min(220px,40vw);accent-color:var(--accent);cursor:pointer}
+  .tiles-bar output{min-width:5.5em;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .tiles-bar .btn{padding:.35em .75em;font-size:.85rem}
+  .tiles-bar .btn:disabled{opacity:.45;cursor:default}
+  .tiles-dica{color:var(--muted);font-size:.8rem}
+  .tiles.manual{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+  .tiles.manual > .tile{flex:0 0 calc(var(--tam) * 1% - 14px);min-width:150px}
+  .tile-alca{position:absolute;top:8px;left:8px;z-index:3;display:grid;place-items:center;width:2rem;height:2rem;padding:0;border:1px solid rgba(255,255,255,.25);border-radius:8px;background:rgba(20,22,28,.7);color:#f4f6fa;font-size:1.05rem;line-height:1;cursor:grab;touch-action:none;opacity:.55;transition:opacity .15s}
+  .tile:hover .tile-alca,.tile-alca:focus-visible,.tiles.ordenando .tile-alca{opacity:1}
+  .tile-alca:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .tile:fullscreen .tile-alca{display:none}
+  .tiles.ordenando{cursor:grabbing;user-select:none}
+  .tile.arrastando{outline:3px dashed var(--accent);outline-offset:3px;opacity:.75}
+  .tile.arrastando .tile-alca{cursor:grabbing}
   .tile:fullscreen{aspect-ratio:auto;border-radius:0;border:0}
   .tile figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:1.4rem .8rem .6rem;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:.9rem}
   .tile-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -144,6 +161,10 @@
   .tile-btns{display:flex;align-items:center;gap:.4rem;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
   .tile-res{font:inherit;font-size:.78rem;font-weight:600;padding:.28em .4em;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(20,22,28,.7);color:#eef0f4;cursor:pointer;max-width:9.5em}
   .tile-res option{color:#111;background:#fff}
+  .tile-refresh{padding-inline:.55em}
+  .tile-refresh.girando{pointer-events:none;opacity:.6}
+  @media (prefers-reduced-motion:no-preference){ .tile-refresh.girando{animation:tile-gira 1s linear infinite} }
+  @keyframes tile-gira{to{transform:rotate(360deg)}}
   /* a legenda da tela fica sempre sobre um fundo escuro: texto claro em todos os temas */
   .tile figcaption,.tile .tbtn,.tile .vol .mute,.tile .vol output{color:#f4f6fa}
   .tile figcaption select.tile-res{background:rgba(20,22,28,.7);border:1px solid rgba(255,255,255,.25);border-radius:8px;color:#f4f6fa}
@@ -204,6 +225,20 @@
   .xbtn:hover{border-color:#464c5c}
   #chat-form{display:flex;gap:.5rem;padding:10px;border-top:1px solid var(--line);background:var(--panel-2)}
   .reply-bar:not([hidden]) + #chat-form{border-top:0}
+  .anexos{display:grid;gap:8px;padding:10px 10px 8px;border-top:1px solid var(--line);background:var(--panel-2)}
+  .anexos[hidden]{display:none}
+  .anexos + #chat-form{border-top:0;padding-top:4px}
+  .anexos-topo{display:flex;align-items:center;gap:6px}
+  .anexos-tit{flex:1;min-width:0;font-size:.82rem;font-weight:600}
+  .anexos-topo .btn{padding:.35em .8em;font-size:.85rem}
+  .anexos-lista{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+  .anexo{position:relative;flex:0 0 auto;margin:0;width:92px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#000}
+  .anexo :is(img,video){display:block;width:100%;height:70px;object-fit:cover}
+  .anexo figcaption{padding:3px 6px;font-size:.7rem;font-variant-numeric:tabular-nums;color:#f4f6fa;background:rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .anexo-tipo{position:absolute;left:4px;top:4px;font-size:.8rem;line-height:1;text-shadow:0 1px 2px #000}
+  .anexo-x{position:absolute;top:3px;right:3px;display:grid;place-items:center;width:1.4rem;height:1.4rem;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-size:1rem;line-height:1;cursor:pointer}
+  .anexo-x:hover{background:var(--accent);color:var(--accent-ink)}
+  .anexo-x:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   #chat-form input{flex:1;min-width:0}
 
   /* status das pessoas: coluna à esquerda em telas largas, faixa em cima nas menores */
@@ -524,6 +559,41 @@
   .cimg-baixar:hover{border-color:var(--accent);color:var(--fg)}
   .cimg-baixar:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .cimg-visor-img{place-self:center;display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:calc(var(--radius) / 2);box-shadow:0 16px 50px rgba(0,0,0,.6)}
+
+  /* ---------- Fundo da webcam ---------- */
+  .camfx{position:relative;display:inline-flex}
+  #btn-camfx.on{border-color:var(--accent);color:var(--accent)}
+  .camfx-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:60;display:grid;gap:2px;width:min(270px,86vw);padding:8px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .camfx-menu[hidden]{display:none}
+  .camfx-tit{margin:2px 6px 6px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .camfx-lista{display:grid;gap:2px}
+  .camfx-op{display:flex;align-items:center;gap:.6em;width:100%;padding:.5em .7em;border:1px solid transparent;border-radius:10px;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+  .camfx-op[hidden]{display:none}
+  .camfx-op:hover{background:var(--panel-2)}
+  .camfx-op[aria-pressed="true"]{border-color:var(--accent);background:var(--panel-2)}
+  .camfx-op:focus-visible,.camfx-check:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+  .camfx-check{display:flex;align-items:center;gap:.6em;margin-top:6px;padding:.6em .7em;border-top:1px solid var(--line);cursor:pointer}
+  .camfx-check input{width:1.1em;height:1.1em;accent-color:var(--accent)}
+  .camfx-dica{margin:4px 6px 2px;font-size:.78rem;line-height:1.4;color:var(--muted)}
+
+  /* ---------- Assistir junto ---------- */
+  .watch-form{display:flex;gap:8px;flex-wrap:wrap}
+  .watch-form input{flex:1 1 260px;min-width:0}
+  .watch-area{display:grid;gap:10px;margin-top:12px}
+  .watch-area[hidden]{display:none}
+  .watch-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+  .watch-player :is(iframe,video){position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+  .watch-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .watch-modo{font-size:.85rem;color:var(--muted);margin-right:auto}
+  .watch-manual{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .watch-manual[hidden]{display:none}
+  .watch-manual input{width:6.5em}
+  .watch-countdown{position:fixed;inset:0;z-index:90;display:grid;place-items:center;pointer-events:none;background:rgba(0,0,0,.45);
+    font-family:var(--display);font-weight:800;font-size:clamp(5rem,22vw,14rem);color:#fff;text-shadow:0 0 30px var(--accent),0 6px 0 rgba(0,0,0,.4)}
+  .watch-countdown[hidden]{display:none}
+  .watch-countdown.go{font-size:clamp(3rem,12vw,8rem)}
+  @media (prefers-reduced-motion:no-preference){ .watch-countdown span{display:inline-block;animation:watch-pop .9s ease-out} }
+  @keyframes watch-pop{from{transform:scale(1.6);opacity:0}30%{opacity:1}to{transform:scale(1);opacity:1}}
 
   /* ---------- Natal: noite de neve, guirlanda, pisca-pisca e presentes (desenhos originais) ---------- */
   :root[data-skin="natal"]{
@@ -857,6 +927,17 @@
       <div class="toolbar">
         <button class="btn primary" id="btn-share" type="button">Transmitir minha tela</button>
         <button class="btn" id="btn-cam" type="button">📷 Webcam</button>
+        <div class="camfx">
+          <button class="btn" id="btn-camfx" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="camfx-menu" title="Fundo da webcam e inverter a câmera">✨ Fundo</button>
+          <div class="camfx-menu" id="camfx-menu" hidden>
+            <p class="camfx-tit">Fundo da webcam</p>
+            <div class="camfx-lista" id="camfx-lista"></div>
+            <label class="camfx-op camfx-file" for="camfx-file"><span aria-hidden="true">📁</span><span>Escolher uma imagem…</span></label>
+            <input type="file" id="camfx-file" accept="image/*" hidden>
+            <label class="camfx-check" for="camfx-espelho"><input type="checkbox" id="camfx-espelho"><span>↔️ Inverter a câmera (espelhar)</span></label>
+            <p class="camfx-dica">Vale para todo mundo e dá para trocar com a webcam ligada. O recorte fica melhor com luz no rosto e um fundo sem bagunça.</p>
+          </div>
+        </div>
         <button class="btn" id="btn-pip" type="button" hidden title="Solta as webcams numa janelinha que fica por cima do jogo">🪟 Webcams flutuando</button>
         <button class="btn acts-btn" id="btn-acts" type="button" aria-controls="acts-panel" aria-expanded="false">🎲 Atividades<span class="act-dot" id="acts-badge" hidden></span></button>
         <div class="passbox" title="A senha desta sala">
@@ -877,6 +958,10 @@
             <span class="act-ico" aria-hidden="true">🃏</span>
             <span class="act-txt"><span class="act-name">CroingUNO</span><span class="act-desc">Jogo de cartas, de 2 a 8 jogadores</span></span>
             <span class="act-badge" id="uno-badge"></span>
+          </button>
+          <button class="act-card" id="btn-watch" type="button" aria-controls="watch-panel" aria-expanded="false">
+            <span class="act-ico" aria-hidden="true">🍿</span>
+            <span class="act-txt"><span class="act-name">Assistir junto</span><span class="act-desc">Cada um assiste no seu PC, todos no mesmo tempo</span></span>
           </button>
           <button class="act-card" id="btn-draw" type="button" aria-controls="draw-panel" aria-expanded="false">
             <span class="act-ico" aria-hidden="true">🎰</span>
@@ -899,6 +984,33 @@
         </div>
         <div class="sfx-grid" id="sfx-grid"></div>
       </section>
+      <section class="tool-panel watch-panel" id="watch-panel" aria-label="Assistir junto" hidden>
+        <div class="uno-top">
+          <h3 class="tool-title">🍿 Assistir junto</h3>
+          <span class="uno-status" id="watch-status">Cole o link de um vídeo para abrir para todo mundo.</span>
+          <button type="button" class="xbtn" id="watch-close" aria-label="Esconder o painel">×</button>
+        </div>
+        <form class="watch-form" id="watch-form" autocomplete="off">
+          <label class="sr" for="watch-url">Link do vídeo</label>
+          <input id="watch-url" type="url" placeholder="Link do YouTube, do Tokyvideo ou de um arquivo .mp4" maxlength="600">
+          <button class="btn primary" type="submit">Abrir para todos</button>
+        </form>
+        <div class="watch-area" id="watch-area" hidden>
+          <div class="watch-player" id="watch-player"></div>
+          <div class="watch-bar">
+            <span class="watch-modo" id="watch-modo"></span>
+            <div class="watch-manual" id="watch-manual">
+              <button class="btn" type="button" id="watch-count">▶ 3, 2, 1 e play</button>
+              <label class="sr" for="watch-time">Minuto em que você pausou</label>
+              <input id="watch-time" type="text" inputmode="numeric" placeholder="32:10" maxlength="8">
+              <button class="btn" type="button" id="watch-paused">⏸ Avisar que pausei</button>
+            </div>
+            <a class="btn" id="watch-tab" href="#" target="_blank" rel="noopener noreferrer">Abrir numa aba</a>
+            <button class="btn stop" type="button" id="watch-end">Fechar para todos</button>
+          </div>
+          <p class="hint" id="watch-dica"></p>
+        </div>
+      </section>
       <section class="tool-panel" id="draw-panel" aria-label="Sorteios" hidden>
         <div class="uno-top">
           <h3 class="tool-title">🎰 Sorteios</h3>
@@ -919,6 +1031,14 @@
           </div>
         </form>
       </section>
+      <div class="tiles-bar" id="tiles-bar" hidden>
+        <label for="tiles-size">📏 Tamanho das telas</label>
+        <input type="range" id="tiles-size" min="12" max="100" step="1" value="100">
+        <output id="tiles-size-out" for="tiles-size">Automático</output>
+        <button type="button" class="btn" id="tiles-fit" title="Diminui tudo para todas as telas e webcams caberem sem rolar">📐 Caber tudo na tela</button>
+        <button type="button" class="btn" id="tiles-auto">Automático</button>
+        <span class="tiles-dica">Arraste pelo <b>⠿</b> para trocar a ordem. Só muda para você.</span>
+      </div>
       <div class="tiles" id="tiles"></div>
       <div class="empty" id="empty">
         <svg viewBox="0 0 64 48" aria-hidden="true"><rect x="4" y="4" width="56" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M26 17l14 8-14 8z" fill="currentColor"/><path d="M22 44h20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
@@ -938,6 +1058,14 @@
       </div>
       <div class="mention-pop" id="mention-pop" role="listbox" aria-label="Mencionar alguém" hidden></div>
       <div class="sticker-pop" id="sticker-pop" aria-label="Figurinhas" hidden></div>
+      <div class="anexos" id="anexos" hidden>
+        <div class="anexos-topo">
+          <span class="anexos-tit" id="anexos-tit"></span>
+          <button type="button" class="btn" id="anexos-cancelar">Cancelar</button>
+          <button type="button" class="btn primary" id="anexos-enviar">Enviar</button>
+        </div>
+        <div class="anexos-lista" id="anexos-lista"></div>
+      </div>
       <form id="chat-form" autocomplete="off">
         <button type="button" class="stk-btn" id="btn-stickers" aria-label="Figurinhas" title="Figurinhas" aria-expanded="false" aria-controls="sticker-pop">🐸</button>
         <button type="button" class="stk-btn cvid-btn" id="cvid-btn" aria-label="Enviar vídeo" title="Enviar vídeo (MP4, WebM ou MOV, até 50 MB)">🎬</button>
@@ -1007,6 +1135,7 @@
     </div>
   </div>
 </div>
+<div class="watch-countdown" id="watch-countdown" aria-live="assertive" hidden></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script>
@@ -1608,6 +1737,7 @@ function adopt(conn, outgoing) {
   conn.send({ t: 'hello', name: me.name, icon: me.icon, status: myStatus, away: myAway, sharing: !!shareStream });
   if (shareStream) callPeer(entry);
   if (camStream) callCam(entry);
+  watchPeerJoined(entry);
   unoPeerJoined(entry);
 }
 
@@ -1648,6 +1778,8 @@ function onData(entry, d) {
     entry.want = VIEW_Q[d.q] ? String(d.q) : 'auto';
     const call = outCalls.get(entry.id);
     if (call) applyBitrate(call);
+  } else if (d.t === 'refazer') {
+    refazerPara(entry, d.cam === true);
   } else if (d.t === 'nudge') {
     onNudge(entry);
   } else if (d.t === 'sfx') {
@@ -1671,6 +1803,8 @@ function onData(entry, d) {
     imgPedaco(entry, d);
   } else if (d.t === 'img-fim') {
     imgFim(entry, d);
+  } else if (d.t === 'watch') {
+    onWatch(entry, d);
   } else if (d.t === 'cam') {
     if (d.on !== true) removeTile(entry.id + ':cam');
   } else if (d.t === 'vid-ini') {
@@ -1785,6 +1919,7 @@ function leaveRoom(msg) {
   unoReset();
   stopShare(false);
   stopCam(false);
+  watchFechar(false);
   fecharPip();
   clearInterval(scanTimer);
   scanTimer = null;
@@ -2223,6 +2358,14 @@ function makeTile(key) {
     t.resSel = rs;
     btns.append(rs);
   }
+  const rf = document.createElement('button');
+  rf.type = 'button';
+  rf.className = 'tbtn tile-refresh';
+  rf.textContent = '🔄';
+  rf.title = 'Recarregar esta tela (se travou ou ficou preta)';
+  rf.setAttribute('aria-label', 'Recarregar esta tela');
+  rf.addEventListener('click', () => recarregarTile(key));
+  btns.append(rf);
   const f = document.createElement('button');
   f.type = 'button';
   f.className = 'tbtn';
@@ -2259,9 +2402,11 @@ function addTile(key, stream, call) {
   let t = tiles.get(key);
   if (!t) {
     t = makeTile(key);
+    ordemAlca(key, t);
     if (ehCam(key)) t.el.classList.add('cam');
     tiles.set(key, t);
     $('tiles').append(t.el);
+    ordemPosicionar(key, t.el);
   }
   t.call = call || null;
   if (t.video.srcObject !== stream) t.video.srcObject = stream;
@@ -2975,7 +3120,7 @@ $('cimg-btn').addEventListener('click', () => $('cimg-arquivo').click());
 $('cimg-arquivo').addEventListener('change', e => {
   const arqs = [...e.target.files];
   e.target.value = '';   // permite escolher o mesmo arquivo de novo
-  imgEnviarArquivos(arqs);
+  anexoAdicionar(arqs, 'img');
 });
 
 function imgArquivosDe(dt) {
@@ -3009,7 +3154,7 @@ $('chat-input').addEventListener('paste', e => {
   const arqs = imgArquivosDe(cd);
   if (!arqs.length) return;
   e.preventDefault();
-  imgEnviarArquivos(arqs);
+  anexoAdicionar(arqs, 'img');
 });
 
 // Arrastar e soltar no chat: só imagens (os outros tipos seguem para quem cuida deles).
@@ -3029,8 +3174,256 @@ imgChat.addEventListener('drop', e => {
   const arqs = imgArquivosDe(e.dataTransfer);
   if (!arqs.length) return;
   e.preventDefault();
-  imgEnviarArquivos(arqs);
+  anexoAdicionar(arqs, 'img');
 });
+
+/* ----------------------------- assistir junto ----------------------------- */
+// Cada pessoa carrega o vídeo no próprio PC. A Telinha só combina play, pausa e tempo.
+// YouTube e arquivos .mp4/.webm: sincronia automática. Outros sites (Tokyvideo...): contagem 3, 2, 1 e avisos de pausa.
+let watch = null;            // { modo: 'yt'|'arquivo'|'site', url, id, quem }
+let watchYt = null;          // player do YouTube
+let watchQuieto = 0;         // ignora os eventos causados por um comando que veio de outra pessoa
+let watchTick = null;
+let watchDono = false;       // quem mexeu por último manda o "tempo de referência" de vez em quando
+
+function watchLink(txt) {
+  let u;
+  try { u = new URL(String(txt).trim()); } catch { return null; }
+  if (u.protocol !== 'https:') return null;
+  const host = u.hostname.replace(/^(www|m)\./, '');
+  let id = null;
+  if (host === 'youtu.be') id = u.pathname.slice(1);
+  else if (host === 'youtube.com' || host === 'music.youtube.com') {
+    id = u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|embed|live)\/([^/?#]+)/) || [])[1];
+  }
+  if (id && /^[\w-]{6,20}$/.test(id)) return { modo: 'yt', url: u.href, id };
+  if (/\.(mp4|webm|m4v)$/i.test(u.pathname)) return { modo: 'arquivo', url: u.href };
+  return { modo: 'site', url: u.href };
+}
+
+function fmtTempo(seg) {
+  seg = Math.max(0, Math.floor(seg || 0));
+  const h = Math.floor(seg / 3600), m = Math.floor(seg / 60) % 60, s2 = seg % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s2).padStart(2, '0');
+}
+function lerTempo(txt) {
+  const t = String(txt || '').trim();
+  if (!/^\d{1,3}(:\d{1,2}){0,2}$/.test(t)) return null;
+  return t.split(':').map(Number).reduce((a, n) => a * 60 + n, 0);
+}
+
+function watchAbrir(info, quem, avisar) {
+  watchFechar(false);
+  watch = Object.assign({}, info, { quem });
+  const area = $('watch-player');
+  area.replaceChildren();
+  $('watch-tab').href = info.url;
+  if (info.modo === 'yt') {
+    const div = document.createElement('div');
+    div.id = 'watch-yt';
+    area.append(div);
+    $('watch-modo').textContent = 'YouTube · play, pausa e tempo vão juntos para todo mundo';
+    $('watch-dica').textContent = 'Qualquer um pode dar play, pausar ou pular. Quem atrasar é ajustado sozinho.';
+    $('watch-manual').hidden = true;
+    watchCarregarYt(info.id);
+  } else if (info.modo === 'arquivo') {
+    const v = document.createElement('video');
+    v.controls = true; v.preload = 'auto'; v.playsInline = true; v.src = info.url;
+    for (const ev of ['play', 'pause', 'seeked']) v.addEventListener(ev, () => watchLocal(ev));
+    area.append(v);
+    $('watch-modo').textContent = 'Arquivo de vídeo · play, pausa e tempo vão juntos para todo mundo';
+    $('watch-dica').textContent = 'Qualquer um pode dar play, pausar ou pular. Quem atrasar é ajustado sozinho.';
+    $('watch-manual').hidden = true;
+  } else {
+    const f = document.createElement('iframe');
+    f.src = info.url;
+    f.title = 'Vídeo para assistir junto';
+    f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'no-referrer';
+    // o site roda isolado: sem abrir pop-ups de propaganda e sem conseguir mudar a página da Telinha
+    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-forms');
+    area.append(f);
+    $('watch-modo').textContent = 'Modo manual · cada um aperta o play no próprio player';
+    $('watch-dica').textContent = 'Use "3, 2, 1 e play" para todos começarem juntos. Se o vídeo não aparecer aqui, o site bloqueia: clique em "Abrir numa aba" e usem a contagem do mesmo jeito.';
+    $('watch-manual').hidden = false;
+  }
+  $('watch-status').textContent = (quem ? quem + ' abriu' : 'Você abriu') + ' um vídeo para todo mundo.';
+  $('watch-area').hidden = false;
+  togglePanel('watch-panel', 'btn-watch', true);
+  if (avisar) sys((quem || 'Alguém') + ' abriu um vídeo para assistir junto (🎲 Atividades → 🍿 Assistir junto).');
+  clearInterval(watchTick);
+  watchTick = setInterval(watchReferencia, 5000);
+}
+
+function watchFechar(avisarTodos) {
+  if (avisarTodos && watch) broadcast({ t: 'watch', a: 'fechar' });
+  clearInterval(watchTick); watchTick = null;
+  try { if (watchYt && watchYt.destroy) watchYt.destroy(); } catch {}
+  watchYt = null;
+  watch = null; watchDono = false;
+  $('watch-player').replaceChildren();
+  $('watch-area').hidden = true;
+  $('watch-status').textContent = 'Cole o link de um vídeo para abrir para todo mundo.';
+}
+
+/* ---- YouTube (API oficial do player) */
+let watchYtApi = null;
+function watchApiYt() {
+  if (window.YT && window.YT.Player) return Promise.resolve();
+  if (!watchYtApi) watchYtApi = new Promise((ok, falhou) => {
+    const antigo = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (antigo) try { antigo(); } catch {} ok(); };
+    const sc = document.createElement('script');
+    sc.src = 'https://www.youtube.com/iframe_api';
+    sc.onerror = () => { watchYtApi = null; falhou(); };
+    document.head.append(sc);
+  });
+  return watchYtApi;
+}
+function watchCarregarYt(id) {
+  watchApiYt().then(() => {
+    if (!watch || watch.modo !== 'yt' || !$('watch-yt')) return;
+    watchYt = new YT.Player('watch-yt', {
+      videoId: id, width: '100%', height: '100%',
+      playerVars: { rel: 0, playsinline: 1 },
+      events: {
+        onReady: () => { if (watch && watch.pendente) { const d = watch.pendente; watch.pendente = null; watchAplicar(d); } },
+        onStateChange: e => {
+          if (e.data === YT.PlayerState.PLAYING) watchLocal('play');
+          else if (e.data === YT.PlayerState.PAUSED) watchLocal('pause');
+        },
+      },
+    });
+  }).catch(() => sys('Não consegui carregar o player do YouTube. Confira a internet e tente abrir de novo.'));
+}
+
+/* ---- comandos comuns para YouTube e arquivo */
+function watchPlayer() {
+  if (!watch) return null;
+  if (watch.modo === 'arquivo') {
+    const v = $('watch-player').querySelector('video');
+    return v && { tempo: () => v.currentTime, tocando: () => !v.paused, play: () => v.play().catch(() => {}), pause: () => v.pause(), ir: t => { v.currentTime = t; } };
+  }
+  if (watch.modo === 'yt' && watchYt && watchYt.getCurrentTime) {
+    const y = watchYt;
+    return { tempo: () => y.getCurrentTime(), tocando: () => y.getPlayerState() === YT.PlayerState.PLAYING, play: () => y.playVideo(), pause: () => y.pauseVideo(), ir: t => y.seekTo(t, true) };
+  }
+  return null;
+}
+
+// eu mexi no player: conta para todo mundo
+function watchLocal(ev) {
+  if (!watch || watch.modo === 'site') return;
+  if (Date.now() < watchQuieto) return;
+  const pl = watchPlayer();
+  if (!pl) return;
+  const a = ev === 'pause' ? 'pause' : ev === 'play' ? 'play' : (pl.tocando() ? 'play' : 'pause');
+  watchDono = true;
+  broadcast({ t: 'watch', a, tempo: pl.tempo() });
+}
+
+// alguém mexeu no player dele: faço igual aqui
+function watchAplicar(d) {
+  const alvo = Number(d.tempo);
+  if (!Number.isFinite(alvo) || alvo < 0 || alvo > 86400) return;
+  const pl = watchPlayer();
+  if (!pl) { if (watch) watch.pendente = d; return; }
+  watchQuieto = Date.now() + 1200;
+  if (Math.abs(pl.tempo() - alvo) > 1.2) pl.ir(alvo);
+  if (d.a === 'play' && !pl.tocando()) pl.play();
+  if (d.a === 'pause' && pl.tocando()) pl.pause();
+}
+
+// a cada 5 s quem mexeu por último manda o tempo dele; quem estiver mais de 2 s fora se ajusta
+function watchReferencia() {
+  if (!watch || !watchDono || watch.modo === 'site') return;
+  const pl = watchPlayer();
+  if (pl && pl.tocando()) broadcast({ t: 'watch', a: 'ref', tempo: pl.tempo() });
+}
+
+/* ---- contagem 3, 2, 1 (vale para todos os modos) */
+let watchContando = null;
+function watchContagem(quem) {
+  clearInterval(watchContando);
+  const box = $('watch-countdown');
+  let n = 3;
+  const mostrar = txt => { box.replaceChildren(); const sp = document.createElement('span'); sp.textContent = txt; box.append(sp); };
+  box.hidden = false; box.classList.remove('go'); mostrar('3');
+  try { playNotif('mention'); } catch {}
+  watchContando = setInterval(() => {
+    n--;
+    if (n > 0) { mostrar(String(n)); return; }
+    clearInterval(watchContando);
+    box.classList.add('go'); mostrar('PLAY!');
+    // YouTube e arquivo: o play é automático
+    const pl = watchPlayer();
+    if (pl) { watchQuieto = Date.now() + 1200; pl.play(); }
+    setTimeout(() => { box.hidden = true; }, 900);
+  }, 1000);
+  if (quem) sys(quem + ' começou a contagem para dar play.');
+}
+
+function onWatch(entry, d) {
+  const quem = entry.name || 'Alguém';
+  if (d.a === 'abrir') {
+    const info = watchLink(d.url);
+    if (!info) return;
+    watchAbrir(info, quem, true);
+    if (d.tempo != null) watchAplicar({ a: d.estado === 'play' ? 'play' : 'pause', tempo: Number(d.tempo) || 0 });
+  } else if (!watch) {
+    return;
+  } else if (d.a === 'fechar') {
+    watchFechar(false);
+    sys(quem + ' fechou o vídeo de assistir junto.');
+  } else if (d.a === 'play' || d.a === 'pause') {
+    watchDono = false;
+    watchAplicar(d);
+  } else if (d.a === 'ref') {
+    const pl = watchPlayer(), alvo = Number(d.tempo);
+    if (pl && Number.isFinite(alvo) && pl.tocando() && Math.abs(pl.tempo() - alvo) > 2) { watchQuieto = Date.now() + 1200; pl.ir(alvo); }
+  } else if (d.a === 'contagem') {
+    watchContagem(quem);
+  } else if (d.a === 'pausei') {
+    const t = lerTempo(d.quando);
+    const msg = quem + ' pausou' + (t != null ? ' em ' + fmtTempo(t) : '') + '. Quando forem voltar, usem "3, 2, 1 e play".';
+    sys(msg); toast(msg);
+  }
+}
+
+function watchPeerJoined(entry) {
+  if (!watch || !entry.conn || !entry.conn.open) return;
+  const pl = watchPlayer();
+  try {
+    entry.conn.send({ t: 'watch', a: 'abrir', url: watch.url, tempo: pl ? pl.tempo() : null, estado: pl && pl.tocando() ? 'play' : 'pause' });
+  } catch {}
+}
+
+$('btn-watch').addEventListener('click', () => { closeActs(); togglePanel('watch-panel', 'btn-watch'); });
+$('watch-close').addEventListener('click', () => togglePanel('watch-panel', 'btn-watch', false));
+$('watch-form').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const info = watchLink($('watch-url').value);
+  if (!info) { toast('Cole um link completo, começando com https://'); return; }
+  watchAbrir(info, '', false);
+  watchDono = true;
+  broadcast({ t: 'watch', a: 'abrir', url: info.url });
+  sys('Você abriu um vídeo para todo mundo assistir junto.');
+  $('watch-url').value = '';
+});
+$('watch-count').addEventListener('click', () => {
+  if (!watch) return;
+  broadcast({ t: 'watch', a: 'contagem' });
+  watchContagem('');
+});
+$('watch-paused').addEventListener('click', () => {
+  if (!watch) return;
+  const t = lerTempo($('watch-time').value);
+  broadcast({ t: 'watch', a: 'pausei', quando: t != null ? fmtTempo(t) : '' });
+  sys('Você avisou que pausou' + (t != null ? ' em ' + fmtTempo(t) : '') + '.');
+  $('watch-time').value = '';
+});
+$('watch-end').addEventListener('click', () => { watchFechar(true); sys('Você fechou o vídeo para todos.'); });
 
 /* -------------------------------- webcam -------------------------------- */
 // A webcam vai numa chamada separada da tela: dá para transmitir as duas ao mesmo tempo.
@@ -3063,26 +3456,31 @@ function callCam(entry) {
 }
 
 async function startCam() {
-  if (camStream || !me) return;
+  if (camStream || camRaw || !me) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     sys('Este navegador não deixa usar a webcam.');
     return;
   }
   try {
     // só a imagem: a voz de vocês continua no lugar de sempre, sem eco
-    camStream = await navigator.mediaDevices.getUserMedia({
+    camRaw = await navigator.mediaDevices.getUserMedia({
       video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } },
       audio: false,
     });
   } catch (e) {
-    camStream = null;
+    camRaw = null;
     if (e && e.name === 'NotAllowedError') sys('A webcam foi bloqueada. Libere a câmera no cadeado ao lado do endereço do site.');
     else if (e && e.name === 'NotFoundError') sys('Não encontrei nenhuma webcam ligada neste computador.');
     else if (e && e.name === 'NotReadableError') sys('A webcam está sendo usada por outro programa (Discord, OBS...). Feche ele e tente de novo.');
     else sys('Não consegui abrir a webcam' + (e && e.name ? ' (' + e.name + ').' : '.'));
     return;
   }
-  camStream.getVideoTracks()[0].addEventListener('ended', () => stopCam(true));
+  camRaw.getVideoTracks()[0].addEventListener('ended', () => stopCam(true));
+  camStream = camRaw;
+  if (camPrecisaFx()) {
+    try { camFx = await camMontarFx(camRaw); camStream = camFx.stream; } catch { camFx = null; }
+    if (!camRaw) return;
+  }
   addTile('me:cam', camStream, null);
   broadcast({ t: 'cam', on: true });
   for (const e of peers.values()) callCam(e);
@@ -3091,10 +3489,12 @@ async function startCam() {
 }
 
 function stopCam(announce) {
-  if (!camStream) return;
+  if (!camStream && !camRaw) return;
   for (const c of camCalls.values()) c.close();
   camCalls.clear();
-  camStream.getTracks().forEach(t => t.stop());
+  if (camFx) { camFx.parar(); camFx = null; }
+  if (camRaw) camRaw.getTracks().forEach(t => t.stop());
+  camRaw = null;
   camStream = null;
   removeTile('me:cam');
   if (announce && me) { broadcast({ t: 'cam', on: false }); sys('Você desligou a webcam.'); }
@@ -3107,6 +3507,289 @@ function atualizarBotaoCam() {
   b.classList.toggle('stop', !!camStream);
 }
 $('btn-cam').addEventListener('click', () => { if (camStream) stopCam(true); else startCam(); });
+
+/* ---------------------- fundo e espelho da webcam ---------------------- */
+// Igual ao Meet: o recorte da pessoa é feito no próprio PC (MediaPipe, do Google) e todo mundo recebe a imagem já pronta.
+const MP_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.34';
+const MP_MODELO = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
+const CAMFX_OPCOES = [
+  ['nenhum', '🚫', 'Sem fundo'],
+  ['leve', '💧', 'Desfocar de leve'],
+  ['forte', '🌫️', 'Desfocar forte'],
+  ['tema', '🎨', 'Cores do tema'],
+  ['imagem', '🖼️', 'Minha imagem'],
+];
+const camCfg = { fundo: 'nenhum', espelho: false };
+try {
+  const f = localStorage.getItem('telinha:camfundo');
+  if (CAMFX_OPCOES.some(o => o[0] === f)) camCfg.fundo = f;
+  camCfg.espelho = localStorage.getItem('telinha:camespelho') === '1';
+} catch {}
+let camRaw = null;   // a webcam como sai da câmera
+let camFx = null;    // o processamento ativo (fundo e/ou espelho)
+let camFundoImg = null;
+const camPrecisaFx = () => camCfg.espelho || camCfg.fundo !== 'nenhum';
+
+let camSegPromise = null;
+function camCarregarRecorte() {
+  if (!camSegPromise) camSegPromise = (async () => {
+    const mp = await import(MP_URL + '/vision_bundle.mjs');
+    const files = await mp.FilesetResolver.forVisionTasks(MP_URL + '/wasm');
+    const op = d => ({ baseOptions: { modelAssetPath: MP_MODELO, delegate: d }, runningMode: 'VIDEO', outputConfidenceMasks: true, outputCategoryMask: false });
+    try { return await mp.ImageSegmenter.createFromOptions(files, op('GPU')); }
+    catch { return await mp.ImageSegmenter.createFromOptions(files, op('CPU')); }
+  })().catch(e => { camSegPromise = null; throw e; });
+  return camSegPromise;
+}
+
+// desenha "src" cobrindo a área inteira, cortando as sobras, sem esticar
+function camCobrir(ctx, src, sw, sh, W, H) {
+  const k = Math.max(W / sw, H / sh), w = sw * k, h = sh * k;
+  ctx.drawImage(src, (W - w) / 2, (H - h) / 2, w, h);
+}
+
+let camTemaCache = null;
+function camFundoTema() {
+  const skin = document.documentElement.dataset.skin || '';
+  if (camTemaCache && camTemaCache.skin === skin) return camTemaCache.cv;
+  const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720;
+  const c = cv.getContext('2d'), cs = getComputedStyle(document.documentElement);
+  const cor = (n, p) => (cs.getPropertyValue(n).trim() || p);
+  const g = c.createLinearGradient(0, 0, 1280, 720);
+  g.addColorStop(0, cor('--panel', '#24262b')); g.addColorStop(1, cor('--bg', '#141518'));
+  c.fillStyle = g; c.fillRect(0, 0, 1280, 720);
+  for (const [x, y, r, a] of [[1050, 120, 520, .55], [180, 640, 420, .35]]) {
+    const rg = c.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, cor('--accent', '#ff8a3d')); rg.addColorStop(1, 'transparent');
+    c.globalAlpha = a; c.fillStyle = rg; c.fillRect(0, 0, 1280, 720);
+  }
+  c.globalAlpha = 1;
+  camTemaCache = { skin, cv };
+  return cv;
+}
+
+function camCarregarImagemSalva() {
+  if (camFundoImg) return;
+  let url = null;
+  try { url = localStorage.getItem('telinha:camfundo-img'); } catch {}
+  if (!url) return;
+  const im = new Image();
+  im.onload = () => {
+    const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720;
+    camCobrir(cv.getContext('2d'), im, im.naturalWidth, im.naturalHeight, 1280, 720);
+    camFundoImg = cv;
+  };
+  im.src = url;
+}
+
+async function camMontarFx(raw) {
+  const track = raw.getVideoTracks()[0];
+  const st = track.getSettings ? track.getSettings() : {};
+  let W = st.width || 1280, H = st.height || 720;
+  const novo = () => document.createElement('canvas');
+  const out = novo(), pessoa = novo(), masc = novo(), segIn = novo(), peq = novo();
+  const ctx = out.getContext('2d'), pctx = pessoa.getContext('2d'), mctx = masc.getContext('2d');
+  const sctx = segIn.getContext('2d', { willReadFrequently: false }), qctx = peq.getContext('2d');
+  let mImg = null, mAnt = null;
+  const medir = () => {
+    out.width = pessoa.width = W; out.height = pessoa.height = H;
+    segIn.width = 384; segIn.height = Math.max(2, Math.round(384 * H / W));
+    peq.width = Math.max(2, Math.round(W / 10)); peq.height = Math.max(2, Math.round(H / 10));
+    mImg = null; mAnt = null;
+  };
+  medir();
+  let vivo = true, seg = null, carregando = false, ultimoTs = 0, avisouErro = false;
+
+  const pegarRecorte = () => {
+    if (seg || carregando) return;
+    carregando = true;
+    camCarregarRecorte().then(s => { seg = s; }).catch(() => {
+      if (!avisouErro) { avisouErro = true; sys('Não consegui carregar o recorte do fundo. Confira a internet e escolha o fundo de novo.'); }
+    }).finally(() => { carregando = false; });
+  };
+
+  function desenhar(frame, fw, fh) {
+    if (fw && fh && (fw !== W || fh !== H)) { W = fw; H = fh; medir(); }
+    const fundo = camCfg.fundo;
+    if (fundo !== 'nenhum' && !seg) pegarRecorte();
+    const espelhar = (c) => { if (camCfg.espelho) { c.translate(W, 0); c.scale(-1, 1); } };
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (fundo === 'nenhum' || !seg || (fundo === 'imagem' && !camFundoImg)) {
+      if (fundo === 'imagem') camCarregarImagemSalva();
+      espelhar(ctx); ctx.drawImage(frame, 0, 0, W, H); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      return;
+    }
+    // 1) acha a pessoa numa versão pequena da imagem (mais leve)
+    sctx.drawImage(frame, 0, 0, segIn.width, segIn.height);
+    let r;
+    const ts = Math.max(performance.now(), ultimoTs + 1); ultimoTs = ts;
+    try { r = seg.segmentForVideo(segIn, ts); } catch { espelhar(ctx); ctx.drawImage(frame, 0, 0, W, H); ctx.setTransform(1, 0, 0, 1, 0, 0); return; }
+    const m = r && r.confidenceMasks && r.confidenceMasks[0];
+    if (m) {
+      const a = m.getAsFloat32Array(), mw = m.width, mh = m.height;
+      if (!mImg || mImg.width !== mw || mImg.height !== mh) { masc.width = mw; masc.height = mh; mImg = mctx.createImageData(mw, mh); mAnt = new Float32Array(mw * mh); }
+      const d = mImg.data;
+      for (let i = 0; i < a.length; i++) {
+        let v = mAnt[i] * 0.35 + a[i] * 0.65;      // suaviza o tremido entre um quadro e outro
+        mAnt[i] = v;
+        v = (v - 0.3) / 0.45;                       // borda mais firme
+        d[i * 4 + 3] = v <= 0 ? 0 : v >= 1 ? 255 : v * 255;
+      }
+      mctx.putImageData(mImg, 0, 0);
+    }
+    try { r && r.close(); } catch {}
+    // 2) fundo
+    if (fundo === 'leve' || fundo === 'forte') {
+      qctx.drawImage(frame, 0, 0, peq.width, peq.height);
+      espelhar(ctx);
+      ctx.filter = fundo === 'forte' ? 'blur(6px)' : 'blur(2px)';
+      ctx.drawImage(peq, -12, -12, W + 24, H + 24);
+      ctx.filter = 'none';
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    } else {
+      const bg = fundo === 'tema' ? camFundoTema() : camFundoImg;
+      camCobrir(ctx, bg, bg.width, bg.height, W, H);   // a imagem nunca é espelhada, para o texto dela não ficar ao contrário
+    }
+    // 3) a pessoa por cima
+    pctx.globalCompositeOperation = 'copy';
+    pctx.drawImage(frame, 0, 0, W, H);
+    pctx.globalCompositeOperation = 'destination-in';
+    pctx.drawImage(masc, 0, 0, W, H);
+    pctx.globalCompositeOperation = 'source-over';
+    espelhar(ctx); ctx.drawImage(pessoa, 0, 0); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  let stream, parar;
+  if (window.MediaStreamTrackProcessor && window.MediaStreamTrackGenerator && window.VideoFrame) {
+    // Chrome/Edge/Opera: os quadros chegam direto da câmera e continuam vindo com a aba escondida (jogando)
+    const proc = new MediaStreamTrackProcessor({ track });
+    const gen = new MediaStreamTrackGenerator({ kind: 'video' });
+    const leitor = proc.readable.getReader(), escritor = gen.writable.getWriter();
+    (async () => {
+      while (vivo) {
+        let res;
+        try { res = await leitor.read(); } catch { break; }
+        if (res.done) break;
+        const f = res.value;
+        try {
+          desenhar(f, f.displayWidth, f.displayHeight);
+          if (vivo) await escritor.write(new VideoFrame(out, { timestamp: f.timestamp }));
+        } catch {} finally { f.close(); }
+      }
+    })();
+    stream = new MediaStream([gen]);
+    parar = () => { vivo = false; try { leitor.cancel(); } catch {} try { gen.stop(); } catch {} };
+  } else {
+    // outros navegadores: um vídeo escondido e um relógio num "worker", que não fica lento com a aba escondida
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.srcObject = new MediaStream([track]);
+    await v.play().catch(() => {});
+    const relogio = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 33)'], { type: 'text/javascript' })));
+    let ultimo = -1;
+    relogio.onmessage = () => {
+      if (!vivo || v.readyState < 2 || v.currentTime === ultimo) return;
+      ultimo = v.currentTime;
+      try { desenhar(v, v.videoWidth, v.videoHeight); } catch {}
+    };
+    desenhar(v, v.videoWidth || W, v.videoHeight || H);
+    stream = out.captureStream(30);
+    parar = () => { vivo = false; relogio.terminate(); v.srcObject = null; stream.getTracks().forEach(t => t.stop()); };
+  }
+  if (camCfg.fundo !== 'nenhum') pegarRecorte();
+  return { stream, parar };
+}
+
+// troca o que vai para a galera sem desligar a webcam
+let camFila = Promise.resolve();
+function camAplicarFx() {
+  camFila = camFila.then(async () => {
+    if (!camRaw) return;
+    if (!!camFx === camPrecisaFx()) return;          // o processamento lê as opções ao vivo
+    const velho = camFx;
+    let novo = null;
+    if (camPrecisaFx()) { try { novo = await camMontarFx(camRaw); } catch { novo = null; } }
+    if (!camRaw) { if (novo) novo.parar(); return; }
+    camFx = novo;
+    camStream = novo ? novo.stream : camRaw;
+    const tr = camStream.getVideoTracks()[0];
+    for (const c of camCalls.values()) {
+      const pc = c.peerConnection;
+      if (!pc) continue;
+      for (const s of pc.getSenders()) if (s.track && s.track.kind === 'video') s.replaceTrack(tr).catch(() => {});
+    }
+    addTile('me:cam', camStream, null);
+    atualizarPip();
+    if (velho) velho.parar();
+  }).catch(() => {});
+  return camFila;
+}
+
+/* ---- menu ✨ Fundo */
+function camFxMenuAtualizar() {
+  for (const b of document.querySelectorAll('#camfx-menu .camfx-op')) b.setAttribute('aria-pressed', String(b.dataset.fundo === camCfg.fundo));
+  $('camfx-espelho').checked = camCfg.espelho;
+  let temImg = false;
+  try { temImg = !!localStorage.getItem('telinha:camfundo-img'); } catch {}
+  temImg = temImg || !!camFundoImg;
+  const op = document.querySelector('#camfx-menu .camfx-op[data-fundo="imagem"]');
+  if (op) op.hidden = !temImg;
+  $('btn-camfx').classList.toggle('on', camPrecisaFx());
+}
+function camFxEscolher(fundo) {
+  camCfg.fundo = fundo;
+  try { localStorage.setItem('telinha:camfundo', fundo); } catch {}
+  if (fundo === 'imagem') camCarregarImagemSalva();
+  camFxMenuAtualizar();
+  camAplicarFx();
+}
+function camFxFechar() { $('camfx-menu').hidden = true; $('btn-camfx').setAttribute('aria-expanded', 'false'); }
+(function camFxMontarMenu() {
+  const menu = $('camfx-menu');
+  const lista = $('camfx-lista');
+  for (const [id, emoji, nome] of CAMFX_OPCOES) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'camfx-op'; b.dataset.fundo = id;
+    const e = document.createElement('span'); e.setAttribute('aria-hidden', 'true'); e.textContent = emoji;
+    const n = document.createElement('span'); n.textContent = nome;
+    b.append(e, n);
+    b.addEventListener('click', () => camFxEscolher(id));
+    lista.append(b);
+  }
+  $('btn-camfx').addEventListener('click', ev => {
+    ev.stopPropagation();
+    const abrir = menu.hidden;
+    menu.hidden = !abrir;
+    $('btn-camfx').setAttribute('aria-expanded', String(abrir));
+  });
+  menu.addEventListener('click', ev => ev.stopPropagation());
+  document.addEventListener('click', camFxFechar);
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !menu.hidden) { camFxFechar(); $('btn-camfx').focus(); } });
+  $('camfx-espelho').addEventListener('change', () => {
+    camCfg.espelho = $('camfx-espelho').checked;
+    try { localStorage.setItem('telinha:camespelho', camCfg.espelho ? '1' : '0'); } catch {}
+    camFxMenuAtualizar();
+    camAplicarFx();
+  });
+  $('camfx-file').addEventListener('change', () => {
+    const f = $('camfx-file').files[0];
+    $('camfx-file').value = '';
+    if (!f || !/^image\//.test(f.type)) { if (f) toast('Escolha um arquivo de imagem (JPG, PNG, WEBP...).'); return; }
+    const url = URL.createObjectURL(f);
+    const im = new Image();
+    im.onload = () => {
+      URL.revokeObjectURL(url);
+      const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720;
+      camCobrir(cv.getContext('2d'), im, im.naturalWidth, im.naturalHeight, 1280, 720);
+      camFundoImg = cv;
+      try { localStorage.setItem('telinha:camfundo-img', cv.toDataURL('image/jpeg', 0.85)); } catch {}
+      camFxEscolher('imagem');
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); toast('Não consegui abrir essa imagem.'); };
+    im.src = url;
+  });
+  if (camCfg.fundo === 'imagem') camCarregarImagemSalva();
+  camFxMenuAtualizar();
+})();
 
 /* ----------------------------- vídeos no chat ----------------------------- */
 /*
@@ -3567,7 +4250,7 @@ $('cvid-btn').addEventListener('click', () => {
 $('cvid-arquivo').addEventListener('change', e => {
   const f = e.target.files && e.target.files[0];
   e.target.value = '';
-  if (f) vidEnviar(f);
+  if (f) anexoAdicionar([f], 'vid');
 });
 
 const vidZona = $('chat-form').closest('.chat');
@@ -3598,9 +4281,262 @@ vidZona.addEventListener('drop', e => {
   vidFimArrasto();
   if (!arquivos.length) return; // não é vídeo: deixa para quem cuida de outros tipos
   e.preventDefault();
-  for (const f of arquivos) vidEnviar(f);
+  anexoAdicionar(arquivos, 'vid');
 });
 window.addEventListener('dragend', vidFimArrasto);
+
+/* ------------- imagens e vídeos esperam numa prévia até você clicar em Enviar ------------- */
+const anexos = [];   // { file, tipo: 'img' | 'vid', url }
+const ANEXOS_MAX = 10;
+function anexoTamanho(b) { return b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+function anexoAdicionar(lista, tipoFixo) {
+  if (!me) return;
+  for (const f of lista) {
+    if (!f) continue;
+    const tipo = tipoFixo || (/^image\//.test(f.type) ? 'img' : /^video\//i.test(f.type) ? 'vid' : null);
+    if (!tipo) continue;
+    if (anexos.length >= ANEXOS_MAX) { toast('Dá para deixar até ' + ANEXOS_MAX + ' arquivos esperando. Envie estes primeiro.'); break; }
+    anexos.push({ file: f, tipo, url: URL.createObjectURL(f) });
+  }
+  anexoDesenhar();
+  $('chat-input').focus();
+}
+function anexoTirar(i) {
+  const a = anexos.splice(i, 1)[0];
+  if (a) URL.revokeObjectURL(a.url);
+  anexoDesenhar();
+}
+function anexoLimpar() {
+  for (const a of anexos.splice(0)) URL.revokeObjectURL(a.url);
+  anexoDesenhar();
+}
+function anexoDesenhar() {
+  const box = $('anexos'), lista = $('anexos-lista');
+  lista.replaceChildren();
+  anexos.forEach((a, i) => {
+    const fig = document.createElement('figure');
+    fig.className = 'anexo';
+    let mid;
+    if (a.tipo === 'img') {
+      mid = document.createElement('img');
+      mid.alt = '';
+    } else {
+      mid = document.createElement('video');
+      mid.muted = true; mid.preload = 'metadata'; mid.playsInline = true;
+      mid.src = a.url + '#t=0.5';
+    }
+    if (a.tipo === 'img') mid.src = a.url;
+    const tag = document.createElement('span');
+    tag.className = 'anexo-tipo';
+    tag.textContent = a.tipo === 'img' ? '🖼️' : '🎬';
+    const cap = document.createElement('figcaption');
+    cap.textContent = anexoTamanho(a.file.size);
+    cap.title = a.file.name || '';
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'anexo-x';
+    x.textContent = '×';
+    x.setAttribute('aria-label', 'Tirar ' + (a.file.name || 'este arquivo'));
+    x.addEventListener('click', () => anexoTirar(i));
+    fig.append(mid, tag, cap, x);
+    lista.append(fig);
+  });
+  const n = anexos.length;
+  $('anexos-tit').textContent = n === 1 ? '1 arquivo pronto para enviar' : n + ' arquivos prontos para enviar';
+  box.hidden = n === 0;
+}
+async function anexoEnviar() {
+  if (!me || !anexos.length) return;
+  const lista = anexos.splice(0);
+  anexoDesenhar();
+  const imgs = lista.filter(a => a.tipo === 'img').map(a => a.file);
+  const vids = lista.filter(a => a.tipo === 'vid').map(a => a.file);
+  for (const a of lista) URL.revokeObjectURL(a.url);
+  if (imgs.length) await imgEnviarArquivos(imgs);
+  for (const f of vids) await vidEnviar(f);
+}
+$('anexos-enviar').addEventListener('click', anexoEnviar);
+$('anexos-cancelar').addEventListener('click', anexoLimpar);
+// o Enviar do chat (ou Enter) também manda o que está esperando, junto com a mensagem
+$('chat-form').addEventListener('submit', () => { if (anexos.length) anexoEnviar(); });
+leaveRoom = (orig => function () { anexoLimpar(); return orig.apply(this, arguments); })(leaveRoom);
+
+/* ------------------------- recarregar uma tela travada ------------------------- */
+// 1º tenta destravar aqui mesmo; se o vídeo continuar parado, pede para quem transmite mandar de novo só para você.
+function recarregarTile(key) {
+  const t = tiles.get(key);
+  if (!t) return;
+  const btn = t.el.querySelector('.tile-refresh');
+  if (btn) { btn.classList.add('girando'); setTimeout(() => btn.classList.remove('girando'), 2500); }
+  // destrava o player aqui
+  const st = t.video.srcObject;
+  t.video.srcObject = null;
+  t.video.srcObject = st;
+  t.video.play().catch(() => { t.video.muted = true; t.video.play().catch(() => {}); if (t.soundBtn) updateSound(t); });
+  const dono = donoDe(key);
+  const qual = ehCam(key) ? 'webcam' : 'tela';
+  if (dono === 'me') { toast('🔄 Recarreguei a sua ' + qual + '.'); return; }
+  // e pede uma conexão nova só para você (é o que resolve quando a imagem congela)
+  const e = peers.get(dono);
+  if (e && e.conn && e.conn.open) {
+    try { e.conn.send({ t: 'refazer', cam: ehCam(key) }); } catch {}
+    toast('🔄 Recarregando a ' + qual + ' de ' + (e.name || 'alguém') + '. Volta em alguns segundos.');
+  } else {
+    toast('🔄 Recarreguei a ' + qual + ' de ' + (tileOwnerName(key) || 'alguém') + '.');
+  }
+}
+const refazerUltimo = new Map();
+function refazerPara(entry, cam) {
+  const id = entry.id + (cam ? ':cam' : '');
+  const agora = Date.now();
+  if (agora - (refazerUltimo.get(id) || 0) < 4000) return;   // evita ficar refazendo sem parar
+  refazerUltimo.set(id, agora);
+  if (cam) {
+    if (!camStream) return;
+    const c = camCalls.get(entry.id);
+    camCalls.delete(entry.id);
+    if (c) c.close();
+    callCam(entry);
+  } else {
+    if (!shareStream) return;
+    const c = outCalls.get(entry.id);
+    outCalls.delete(entry.id);
+    if (c) c.close();
+    callPeer(entry);
+  }
+}
+
+/* ------------------- ordem e tamanho das telas (só na sua visão) ------------------- */
+// A ordem fica guardada pelo nome da pessoa e pelo tipo (tela ou webcam), então vale também na próxima vez.
+const TILE_GAP = 14;
+function ordemNome(key) {
+  const dono = donoDe(key) === 'me' ? '@eu' : tileOwnerName(key);
+  return dono ? dono + (ehCam(key) ? '|cam' : '|tela') : '';
+}
+function ordemLer() {
+  try { const a = JSON.parse(localStorage.getItem('telinha:ordem') || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, 200) : []; } catch { return []; }
+}
+function ordemSalvar() {
+  const atual = [...$('tiles').children].map(el => ordemNome(el.dataset.key || '')).filter(Boolean);
+  // quem não está na sala agora continua na lista, depois de quem está
+  const resto = ordemLer().filter(n => !atual.includes(n));
+  try { localStorage.setItem('telinha:ordem', JSON.stringify(atual.concat(resto).slice(0, 200))); } catch {}
+}
+// coloca uma tela nova no lugar em que você deixou da última vez
+function ordemPosicionar(key, el) {
+  el.dataset.key = key;
+  const lista = ordemLer(), meu = lista.indexOf(ordemNome(key));
+  if (meu < 0) return;
+  for (const outro of $('tiles').children) {
+    if (outro === el) continue;
+    const r = lista.indexOf(ordemNome(outro.dataset.key || ''));
+    if (r < 0 || r > meu) { $('tiles').insertBefore(el, outro); return; }
+  }
+  $('tiles').append(el);
+}
+function ordemAlca(key, t) {
+  const h = document.createElement('button');
+  h.type = 'button';
+  h.className = 'tile-alca';
+  h.textContent = '⠿';
+  h.title = 'Arraste para mudar a ordem (ou use as setas do teclado)';
+  h.setAttribute('aria-label', 'Mudar a posição desta tela');
+  let arrastando = false;
+  // escuta na página inteira: a tela muda de lugar no meio do arraste e o botão sozinho perderia o mouse
+  const mover = ev => {
+    if (!arrastando) return;
+    const alvo = document.elementFromPoint(ev.clientX, ev.clientY);
+    const tile = alvo && alvo.closest && alvo.closest('#tiles > .tile');
+    if (!tile || tile === t.el) return;
+    const r = tile.getBoundingClientRect();
+    const depois = ev.clientX > r.left + r.width / 2 || ev.clientY > r.bottom - r.height / 4;
+    $('tiles').insertBefore(t.el, depois ? tile.nextSibling : tile);
+  };
+  const soltar = () => {
+    if (!arrastando) return;
+    arrastando = false;
+    window.removeEventListener('pointermove', mover);
+    window.removeEventListener('pointerup', soltar);
+    window.removeEventListener('pointercancel', soltar);
+    t.el.classList.remove('arrastando');
+    $('tiles').classList.remove('ordenando');
+    ordemSalvar();
+  };
+  h.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0) return;
+    ev.preventDefault();
+    arrastando = true;
+    t.el.classList.add('arrastando');
+    $('tiles').classList.add('ordenando');
+    window.addEventListener('pointermove', mover);
+    window.addEventListener('pointerup', soltar);
+    window.addEventListener('pointercancel', soltar);
+  });
+  h.addEventListener('keydown', ev => {
+    const antes = ev.key === 'ArrowLeft' || ev.key === 'ArrowUp';
+    const depois = ev.key === 'ArrowRight' || ev.key === 'ArrowDown';
+    if (!antes && !depois) return;
+    ev.preventDefault();
+    if (antes && t.el.previousElementSibling) $('tiles').insertBefore(t.el, t.el.previousElementSibling);
+    if (depois && t.el.nextElementSibling) $('tiles').insertBefore(t.el.nextElementSibling, t.el);
+    h.focus();
+    ordemSalvar();
+  });
+  t.el.append(h);
+}
+
+// tamanho: "Automático" é o jeito de sempre; mexendo na barra, cada tela ocupa uma parte da largura
+function tamanhoAplicar(v) {
+  const tl = $('tiles');
+  if (v == null) {
+    tl.classList.remove('manual');
+    tl.style.removeProperty('--tam');
+    $('tiles-size').value = '100';
+    $('tiles-size-out').textContent = 'Automático';
+    $('tiles-auto').disabled = true;
+  } else {
+    v = Math.min(100, Math.max(12, Math.round(v)));
+    tl.classList.add('manual');
+    tl.style.setProperty('--tam', String(v));
+    $('tiles-size').value = String(v);
+    $('tiles-size-out').textContent = v + '%';
+    $('tiles-auto').disabled = false;
+  }
+}
+function tamanhoSalvar(v) {
+  try { if (v == null) localStorage.removeItem('telinha:tamanho'); else localStorage.setItem('telinha:tamanho', String(v)); } catch {}
+}
+// acha o maior tamanho em que todas as telas cabem sem rolar a página
+function tamanhoCaberTudo() {
+  const tl = $('tiles'), n = tl.children.length;
+  if (!n) return;
+  const W = tl.clientWidth;
+  const H = Math.max(160, window.innerHeight - tl.getBoundingClientRect().top - 16);
+  let melhor = 12;
+  for (let c = 1; c <= n; c++) {
+    const linhas = Math.ceil(n / c);
+    let w = (W - (c - 1) * TILE_GAP) / c;
+    const hMax = (H - (linhas - 1) * TILE_GAP) / linhas;
+    w = Math.min(w, hMax * 16 / 9);
+    const v = (w + TILE_GAP) / W * 100;
+    if (v > melhor) melhor = v;
+  }
+  melhor = Math.floor(melhor);
+  tamanhoAplicar(melhor);
+  tamanhoSalvar(melhor);
+  window.scrollTo({ top: Math.max(0, tl.getBoundingClientRect().top + window.scrollY - 12), behavior: 'smooth' });
+}
+$('tiles-size').addEventListener('input', () => { const v = Number($('tiles-size').value); tamanhoAplicar(v); tamanhoSalvar(v); });
+$('tiles-auto').addEventListener('click', () => { tamanhoAplicar(null); tamanhoSalvar(null); });
+$('tiles-fit').addEventListener('click', tamanhoCaberTudo);
+(() => {
+  let v = null;
+  try { const s = localStorage.getItem('telinha:tamanho'); if (s) v = Number(s); } catch {}
+  tamanhoAplicar(Number.isFinite(v) && v ? v : null);
+  const barra = () => { $('tiles-bar').hidden = $('tiles').children.length === 0; };
+  new MutationObserver(barra).observe($('tiles'), { childList: true });
+  barra();
+})();
 
 /* --------------------- webcams numa janelinha flutuante --------------------- */
 // Uma janela "picture-in-picture" fica por cima de tudo, inclusive do jogo, e dá para arrastar.
