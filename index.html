@@ -133,6 +133,7 @@
   .icon-grid input:focus-visible + label{outline:2px solid var(--accent);outline-offset:2px}
   .live{width:.5rem;height:.5rem;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(255,91,58,.25)}
   .count{color:var(--muted);font-size:.9rem}
+  .tile.cam video{object-fit:cover;aspect-ratio:4/3}
   .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
   .tile{position:relative;margin:0;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;min-width:0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
   .tile video{width:100%;height:100%;object-fit:contain;display:block}
@@ -503,6 +504,27 @@
   [data-skin="alastor"] ::selection{background:rgba(179,20,28,.55);color:#fff4e0}
 
 
+  /* ---------- imagens no chat ---------- */
+  .cimg-caixa{position:relative;display:block;width:260px;height:180px;max-width:100%;margin:4px 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel-2);overflow:hidden;white-space:normal}
+  .cimg-abrir{display:block;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:inherit;background:none;color:inherit;cursor:zoom-in}
+  .cimg-abrir:disabled{cursor:progress}
+  .cimg-abrir:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+  .cimg-mini{display:block;width:100%;height:100%;object-fit:contain}
+  .cimg-prog{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:2px 9px;border-radius:999px;background:rgba(0,0,0,.66);color:#fff;font-size:.75rem;font-weight:700;font-style:normal;font-variant-numeric:tabular-nums;pointer-events:none}
+  .cimg-caixa:not(.cimg-pronta):not(.cimg-erro){min-width:min(170px,100%);min-height:56px}
+  .cimg-caixa:not(.cimg-pronta) .cimg-prog{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);white-space:nowrap;background:var(--panel);color:var(--muted);border:1px solid var(--line)}
+  .cimg-caixa.cimg-erro{width:auto!important;height:auto!important;padding:8px 12px;color:var(--muted);font-style:italic}
+  .cimg-caixa.cimg-erro .cimg-abrir{display:none}
+  .cimg-caixa.cimg-erro .cimg-prog{position:static;transform:none;display:block;padding:0;border:0;background:none;color:inherit;font-size:.85rem;font-weight:600;white-space:normal}
+  .chat.cimg-solta{outline:2px dashed var(--accent);outline-offset:-6px}
+  .cimg-visor{position:fixed;inset:0;z-index:90;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding:14px;background:rgba(0,0,0,.88)}
+  .cimg-visor-barra{justify-self:center;display:flex;align-items:center;gap:.6rem;max-width:min(100%,900px);min-width:0;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--fg)}
+  .cimg-visor-nome{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:.9rem}
+  .cimg-baixar{flex:0 0 auto;padding:.3em .85em;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);font-weight:700;font-size:.85rem;text-decoration:none}
+  .cimg-baixar:hover{border-color:var(--accent);color:var(--fg)}
+  .cimg-baixar:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .cimg-visor-img{place-self:center;display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:calc(var(--radius) / 2);box-shadow:0 16px 50px rgba(0,0,0,.6)}
+
   /* ---------- Natal: noite de neve, guirlanda, pisca-pisca e presentes (desenhos originais) ---------- */
   :root[data-skin="natal"]{
     --bg:#0b1f1a;--panel:#12332a;--panel-2:#17402f;--line:rgba(255,255,255,.12);--fg:#fff8ef;--muted:#b9cfc4;
@@ -558,6 +580,27 @@
   [data-skin="natal"] .skins{background:#12332a;border-color:rgba(244,201,93,.35)}
   [data-skin="natal"] .skin-btn[aria-pressed="true"]{background:#d7263d;color:#fff}
   [data-skin="natal"] ::selection{background:rgba(215,38,61,.45);color:#fff}
+
+  /* ---------- vídeos no chat ---------- */
+  .cvid-box{display:grid;gap:6px;width:100%;max-width:280px;margin:4px 0 2px;white-space:normal}
+  .cvid-tela{overflow:hidden;border:1px solid var(--line);border-radius:min(var(--radius),12px);background:#000}
+  .cvid-tela video{display:block;width:100%;max-height:360px;background:#000}
+  .cvid-espera{display:grid;place-items:center;aspect-ratio:16/9;background:var(--panel-2);color:var(--muted);font-size:2rem}
+  .cvid-erro{aspect-ratio:auto;padding:14px 12px;font-size:.8rem;line-height:1.35;text-align:center}
+  .cvid-info{display:flex;align-items:baseline;gap:.45rem;min-width:0;font-size:.78rem;color:var(--muted)}
+  .cvid-nome{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg);font-weight:600}
+  .cvid-tam{flex-shrink:0;font-variant-numeric:tabular-nums}
+  .cvid-baixar{flex-shrink:0;color:var(--link,var(--accent));font-weight:700;text-decoration:none}
+  .cvid-baixar:hover{text-decoration:underline}
+  .cvid-baixar:focus-visible,.cvid-cancelar:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .cvid-prog{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;font-size:.78rem;color:var(--muted)}
+  .cvid-prog[hidden]{display:none}
+  .cvid-status{grid-column:1/-1;font-variant-numeric:tabular-nums}
+  .cvid-barra{height:6px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);overflow:hidden}
+  .cvid-barra[hidden]{display:none}
+  .cvid-barra > span{display:block;height:100%;width:0;background:var(--accent);transition:width .2s linear}
+  .chat.cvid-arrastando{outline:2px dashed var(--accent);outline-offset:-6px}
+  @media (prefers-reduced-motion:reduce){.cvid-barra > span{transition:none}}
 
   /* ---------- Davs: vermelho, dados e fantasia medieval ---------- */
   :root[data-skin="davs"]{
@@ -813,6 +856,8 @@
     <section class="main">
       <div class="toolbar">
         <button class="btn primary" id="btn-share" type="button">Transmitir minha tela</button>
+        <button class="btn" id="btn-cam" type="button">📷 Webcam</button>
+        <button class="btn" id="btn-pip" type="button" hidden title="Solta as webcams numa janelinha que fica por cima do jogo">🪟 Webcams flutuando</button>
         <button class="btn acts-btn" id="btn-acts" type="button" aria-controls="acts-panel" aria-expanded="false">🎲 Atividades<span class="act-dot" id="acts-badge" hidden></span></button>
         <div class="passbox" title="A senha desta sala">
           <span class="passlabel">🔒 Senha</span>
@@ -895,6 +940,10 @@
       <div class="sticker-pop" id="sticker-pop" aria-label="Figurinhas" hidden></div>
       <form id="chat-form" autocomplete="off">
         <button type="button" class="stk-btn" id="btn-stickers" aria-label="Figurinhas" title="Figurinhas" aria-expanded="false" aria-controls="sticker-pop">🐸</button>
+        <button type="button" class="stk-btn cvid-btn" id="cvid-btn" aria-label="Enviar vídeo" title="Enviar vídeo (MP4, WebM ou MOV, até 50 MB)">🎬</button>
+        <input type="file" id="cvid-arquivo" accept="video/mp4,video/webm,video/quicktime,.mp4,.m4v,.webm,.mov" hidden>
+        <button type="button" class="stk-btn cimg-btn" id="cimg-btn" aria-label="Enviar imagem" title="Enviar imagem (também dá para colar ou arrastar)">🖼️</button>
+        <input type="file" id="cimg-arquivo" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
         <label class="sr" for="chat-input">Mensagem</label>
         <input id="chat-input" type="text" maxlength="500" placeholder="Mensagem (@ menciona, ||spoiler||)">
         <button class="btn primary" type="submit">Enviar</button>
@@ -1558,6 +1607,7 @@ function adopt(conn, outgoing) {
 
   conn.send({ t: 'hello', name: me.name, icon: me.icon, status: myStatus, away: myAway, sharing: !!shareStream });
   if (shareStream) callPeer(entry);
+  if (camStream) callCam(entry);
   unoPeerJoined(entry);
 }
 
@@ -1615,6 +1665,24 @@ function onData(entry, d) {
     if (on) playNotif('share');
     if (!on) removeTile(entry.id);
     renderPeople();
+  } else if (d.t === 'img-ini') {
+    imgIni(entry, d);
+  } else if (d.t === 'img-pc') {
+    imgPedaco(entry, d);
+  } else if (d.t === 'img-fim') {
+    imgFim(entry, d);
+  } else if (d.t === 'cam') {
+    if (d.on !== true) removeTile(entry.id + ':cam');
+  } else if (d.t === 'vid-ini') {
+    vidOnIni(entry, d);
+  } else if (d.t === 'vid-pc') {
+    vidOnPedaco(entry, d);
+  } else if (d.t === 'vid-fim') {
+    vidOnFim(entry, d);
+  } else if (d.t === 'vid-cancel') {
+    vidOnCancel(entry, d);
+  } else if (d.t === 'vid-ok') {
+    vidOnOk(entry, d);
   } else if (d.t === 'away') {
     entry.away = d.on === true;
     renderPeople();
@@ -1629,12 +1697,16 @@ function onData(entry, d) {
 }
 
 function dropPeer(id) {
+  imgPessoaSaiu(id);
   const e = peers.get(id);
   if (!e) return;
   peers.delete(id);
   const call = outCalls.get(id);
   if (call) { call.close(); outCalls.delete(id); }
+  const cc = camCalls.get(id);
+  if (cc) { cc.close(); camCalls.delete(id); }
   removeTile(id);
+  removeTile(id + ':cam');
   try { e.conn.close(); } catch {}
   if (e.announced) { sys((e.name || 'Alguém') + ' saiu da sala.'); playNotif('leave'); }
   renderPeople();
@@ -1708,9 +1780,12 @@ async function enterRoom(name, pass, passText, icon) {
 }
 
 function leaveRoom(msg) {
+  imgLimparTudo();
   if (unoHost) broadcast({ t: 'uno', op: 'closed' });
   unoReset();
   stopShare(false);
+  stopCam(false);
+  fecharPip();
   clearInterval(scanTimer);
   scanTimer = null;
   if (me) {
@@ -2017,8 +2092,10 @@ function updateSound(t) {
   t.soundBtn.title = label;
 }
 
+const ehCam = key => String(key).endsWith(':cam');
+const donoDe = key => String(key).replace(/:cam$/, '');
 function tileOwnerName(key) {
-  const e = peers.get(key);
+  const e = peers.get(donoDe(key));
   return (e && e.name) || '';
 }
 
@@ -2041,6 +2118,7 @@ function viewFor(name) {
   return viewDefault();
 }
 function sendWant(key) {
+  if (ehCam(key)) return;
   const t = tiles.get(key), e = peers.get(key);
   if (!t || !t.resSel || !e || !e.conn || !e.conn.open) return;
   try { e.conn.send({ t: 'want', q: t.resSel.value }); } catch {}
@@ -2079,8 +2157,8 @@ function makeTile(key) {
   btns.className = 'tile-btns';
   const t = { el, video, nameEl, soundBtn: null, slider: null, volOut: null, volBox: null, lastVol: 100, call: null, started: false };
 
-  if (key === 'me') {
-    video.muted = true; // evita eco da própria transmissão
+  if (donoDe(key) === 'me' || ehCam(key)) {
+    video.muted = true; // a própria transmissão (sem eco) ou uma webcam, que vem sem som
   } else {
     // Controle de volume desta transmissão: botão de mudo + barra de 0 a 100%.
     const box = document.createElement('div');
@@ -2157,7 +2235,7 @@ function makeTile(key) {
 
   cap.append(nameEl, btns);
   el.append(video, cap);
-  if (key !== 'me') {
+  if (key !== 'me' && !ehCam(key)) {
     // qualidade da imagem que está chegando (resolução, fps e ping), atualizada a cada 3 s
     const q = document.createElement('span');
     q.className = 'tile-q';
@@ -2171,22 +2249,25 @@ function makeTile(key) {
 function refreshTileLabel(key) {
   const t = tiles.get(key);
   if (!t) return;
-  if (key === 'me') { t.nameEl.textContent = (me && me.icon ? me.icon + ' ' : '') + 'Você'; return; }
-  const e = peers.get(key);
-  t.nameEl.textContent = (e && e.icon ? e.icon + ' ' : '') + ((e && e.name) || 'Alguém');
+  const cam = ehCam(key) ? ' · webcam' : '';
+  if (donoDe(key) === 'me') { t.nameEl.textContent = (me && me.icon ? me.icon + ' ' : '') + 'Você' + cam; return; }
+  const e = peers.get(donoDe(key));
+  t.nameEl.textContent = (e && e.icon ? e.icon + ' ' : '') + ((e && e.name) || 'Alguém') + cam;
 }
 
 function addTile(key, stream, call) {
   let t = tiles.get(key);
   if (!t) {
     t = makeTile(key);
+    if (ehCam(key)) t.el.classList.add('cam');
     tiles.set(key, t);
     $('tiles').append(t.el);
   }
   t.call = call || null;
   if (t.video.srcObject !== stream) t.video.srcObject = stream;
   refreshTileLabel(key);
-  if (key === 'me') {
+  if (donoDe(key) === 'me' || ehCam(key)) {
+    t.video.muted = true;
     t.video.play().catch(() => {});
   } else if (!t.started) {
     t.started = true;
@@ -2205,6 +2286,7 @@ function addTile(key, stream, call) {
   }
   updateSound(t);
   updateEmpty();
+  if (ehCam(key)) atualizarPip();
 }
 
 function removeTile(key, call) {
@@ -2215,6 +2297,7 @@ function removeTile(key, call) {
   t.el.remove();
   tiles.delete(key);
   updateEmpty();
+  if (ehCam(key)) atualizarPip();
 }
 
 // Alguém começou a me enviar a tela dele.
@@ -2224,14 +2307,15 @@ function onCall(call) {
   call.answer(undefined, {
     sdpTransform: sdp => opusHiFi(startKbps >= 500 ? withStartBitrate(sdp, startKbps) : sdp),
   });
+  const key = call.metadata && call.metadata.kind === 'cam' ? call.peer + ':cam' : call.peer;
   call.on('stream', stream => {
-    addTile(call.peer, stream, call);
+    addTile(key, stream, call);
     // um pouco mais de "colchão" contra travadinhas no som (afeta áudio e vídeo juntos, mantendo a sincronia)
     const pc = call.peerConnection;
     if (pc) for (const r of pc.getReceivers()) { try { if ('jitterBufferTarget' in r) r.jitterBufferTarget = 120; } catch {} }
   });
-  call.on('close', () => removeTile(call.peer, call));
-  call.on('error', () => removeTile(call.peer, call));
+  call.on('close', () => removeTile(key, call));
+  call.on('error', () => removeTile(key, call));
 }
 
 /* ------------------------------ transmitir -------------------------------- */
@@ -2412,6 +2496,1179 @@ function stopShare(announce) {
   }
   updateShareUi();
 }
+
+/* --------------------------- imagens no chat ---------------------------- */
+/*
+  As imagens vão pela mesma conexão de dados do chat, em pedaços de ~16 KB:
+  img-ini (nome, tipo, tamanho, nº de pedaços) → img-pc (cada pedaço, em ordem) → img-fim.
+  A mensagem usa a mesma chave das outras ("id-de-quem-enviou|número"), então responder e apagar
+  funcionam igual ao resto do chat. Não há histórico: quem entra depois não recebe imagens antigas.
+  Tudo que chega é conferido (tipo, tamanho, ordem e assinatura do arquivo) e a tela é montada
+  com createElement/textContent, nunca como HTML.
+*/
+const IMG_TIPOS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' };
+const IMG_MAX_BYTES = 8 * 1024 * 1024;        // limite final de cada imagem
+const IMG_REDUZIR_BYTES = 1.5 * 1024 * 1024;  // acima disso (ou de IMG_MAX_LADO) a imagem é reduzida
+const IMG_MAX_LADO = 1920;                    // maior lado depois de reduzir
+const IMG_QUALIDADE = 0.85;                   // qualidade do WebP gerado
+const IMG_PEDACO = 16000;      // bytes por pedaço: com o cabeçalho fica abaixo dos 16300 em que o PeerJS fatiaria de novo
+const IMG_BUFFER_MAX = 1024 * 1024;           // só manda mais quando a fila do canal tiver menos que isso
+const IMG_ESPERA_MS = 60000;   // transferência sem pedaço novo por 60 s é descartada
+const IMG_SIMULTANEAS = 2;     // transferências incompletas aceitas de uma mesma pessoa (quem envia manda uma por vez)
+const IMG_POR_VEZ = 10;        // máximo de imagens num mesmo envio (seletor, colar ou arrastar)
+const IMG_MINI_L = 260, IMG_MINI_A = 320;     // tamanho máximo da miniatura no chat
+const IMG_TEXTO = '🖼️ Imagem';               // como a imagem aparece nas citações e respostas
+const imgRecebendo = new Map();  // chave -> transferência chegando
+const imgEnviando = new Map();   // chave -> { caixa, destinos: Map(entry -> { frac, fim }) }
+const imgFilas = new WeakMap();  // entry -> Promise: uma imagem por vez para cada pessoa
+let imgGeracao = 0;              // muda ao sair da sala e interrompe os envios em andamento
+let imgVisor = null;             // visualizador (criado no primeiro uso)
+let imgVisorVolta = null;        // onde o foco estava antes de abrir o visualizador
+
+function imgFalha(msg) { const e = new Error(msg); e.imgAviso = true; return e; }
+function imgApagada(key) { const m = msgs.get(key); return !m || m.deleted; }
+
+// Tipo real pelos primeiros bytes do arquivo (não confia na extensão nem no que a outra pessoa diz).
+function imgTipoReal(b) {
+  const tem = (o, sig) => !!b && b.length >= o + sig.length && sig.every((v, i) => b[o + i] === v);
+  if (tem(0, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) return 'image/png';
+  if (tem(0, [0xFF, 0xD8, 0xFF])) return 'image/jpeg';
+  if (tem(0, [0x47, 0x49, 0x46, 0x38])) return 'image/gif';
+  if (tem(0, [0x52, 0x49, 0x46, 0x46]) && tem(8, [0x57, 0x45, 0x42, 0x50])) return 'image/webp';
+  return '';
+}
+
+// Nome para mostrar e para o "Baixar": sem caracteres de controle, de caminho ou de direção de texto.
+function imgNomeLimpo(nome, mime) {
+  let n = String(nome || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>:"\/\\|?*]/g, '');
+  n = n.replace(/\s+/g, ' ').trim().replace(/\.[^.]*$/, '').replace(/^[\s.]+|[\s.]+$/g, '').slice(0, 80).trim();
+  return (n || 'imagem') + '.' + IMG_TIPOS[mime];
+}
+
+function imgCarregar(url) {
+  return new Promise((ok, falhou) => {
+    const el = new Image();
+    el.onload = () => ok(el);
+    el.onerror = () => falhou(new Error('decode'));
+    el.src = url;
+  });
+}
+
+// Prepara o arquivo: confere o tipo e, se for grande (exceto GIF), reduz num canvas e gera WebP.
+async function imgPreparar(file) {
+  const tipo = imgTipoReal(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
+  if (!tipo) throw imgFalha('Formato não suportado. Envie PNG, JPEG, GIF ou WebP.');
+  if (tipo === 'image/gif' && file.size > IMG_MAX_BYTES) throw imgFalha('Esse GIF passa de 8 MB e não pode ser enviado.');
+  const url = URL.createObjectURL(file);
+  try {
+    let el;
+    try { el = await imgCarregar(url); } catch { throw imgFalha('Não consegui abrir essa imagem.'); }
+    const w = el.naturalWidth, h = el.naturalHeight;
+    if (!w || !h) throw imgFalha('Não consegui abrir essa imagem.');
+    const original = () => {
+      if (file.size > IMG_MAX_BYTES) throw imgFalha('A imagem passa de 8 MB e não pode ser enviada.');
+      return { blob: new Blob([file], { type: tipo }), mime: tipo, w, h };
+    };
+    if (tipo === 'image/gif') return original();   // GIF vai como está (reduzir tiraria a animação)
+    if (Math.max(w, h) <= IMG_MAX_LADO && file.size <= IMG_REDUZIR_BYTES) return original();
+    const esc = Math.min(1, IMG_MAX_LADO / Math.max(w, h));
+    const cw = Math.max(1, Math.round(w * esc)), ch = Math.max(1, Math.round(h * esc));
+    const cv = document.createElement('canvas');
+    cv.width = cw;
+    cv.height = ch;
+    const ctx = cv.getContext('2d');
+    if (!ctx) throw imgFalha('Não consegui reduzir essa imagem.');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(el, 0, 0, cw, ch);
+    const gerar = t => new Promise(ok => cv.toBlob(ok, t, IMG_QUALIDADE));
+    let out = await gerar('image/webp');
+    if (!out || out.type !== 'image/webp') out = await gerar('image/jpeg');   // navegador que não gera WebP
+    if (!out || !Object.hasOwn(IMG_TIPOS, out.type)) throw imgFalha('Não consegui reduzir essa imagem.');
+    // mesmo tamanho em pixels e sem economizar espaço: vale mais mandar o original
+    if (esc === 1 && out.size >= file.size && file.size <= IMG_MAX_BYTES) return original();
+    if (out.size > IMG_MAX_BYTES) throw imgFalha('A imagem passa de 8 MB mesmo depois de reduzida.');
+    return { blob: out, mime: out.type, w: cw, h: ch };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+// Envia uma lista de arquivos, um de cada vez. Do colar/arrastar só chegam image/*.
+async function imgEnviarArquivos(lista) {
+  if (!me) return;
+  let arqs = [...lista].filter(Boolean);
+  if (!arqs.length) return;
+  if (arqs.length > IMG_POR_VEZ) {
+    toast('🖼️ Dá para enviar até ' + IMG_POR_VEZ + ' imagens de uma vez.');
+    arqs = arqs.slice(0, IMG_POR_VEZ);
+  }
+  for (const f of arqs) {
+    try {
+      await imgEnviarUm(f);
+    } catch (err) {
+      if (!(err && err.imgAviso)) console.warn('imagem:', err);
+      toast('🖼️ ' + (err && err.imgAviso ? err.message : 'Não consegui enviar a imagem.'));
+    }
+  }
+}
+
+async function imgEnviarUm(file) {
+  const gen = imgGeracao;
+  const prep = await imgPreparar(file);
+  const buf = await prep.blob.arrayBuffer();
+  if (!me || gen !== imgGeracao) return;
+  if (!buf.byteLength || buf.byteLength > IMG_MAX_BYTES) throw imgFalha('A imagem passa de 8 MB e não pode ser enviada.');
+  const id = String(++msgSeq);
+  const key = me.peer.id + '|' + id;
+  let reply = null;
+  const orig = replyTo && msgs.get(replyTo);
+  if (orig && !orig.deleted) reply = { key: replyTo, who: orig.who, text: snippet(orig.text, 140) };
+  cancelReply();
+  const nome = imgNomeLimpo(file.name, prep.mime);
+  chatLine({ key, who: me.name, text: IMG_TEXTO, mine: true, icon: me.icon, reply });
+  const caixa = imgMontar(key, prep.w, prep.h, nome, me.name);
+  imgMostrar(caixa, URL.createObjectURL(new Blob([buf], { type: prep.mime })));
+  const ini = { t: 'img-ini', id, nome, mime: prep.mime, tam: buf.byteLength, total: Math.ceil(buf.byteLength / IMG_PEDACO), w: prep.w, h: prep.h, reply };
+  const alvos = [...peers.values()].filter(e => e.conn && e.conn.open);
+  if (!alvos.length) return;
+  const env = { caixa, destinos: new Map() };
+  for (const e of alvos) env.destinos.set(e, { frac: 0, fim: false });
+  imgEnviando.set(key, env);
+  imgRotuloEnvio(key);
+  for (const e of alvos) {
+    const antes = imgFilas.get(e) || Promise.resolve();
+    imgFilas.set(e, antes.then(() => imgEnviarPara(e, key, ini, buf, gen)).catch(err => console.warn('imagem:', err)));
+  }
+}
+
+// Manda uma imagem para uma pessoa, respeitando a fila do canal (controle de fluxo).
+async function imgEnviarPara(entry, key, ini, buf, gen) {
+  const conn = entry.conn;
+  const vivo = () => !!me && gen === imgGeracao && peers.get(entry.id) === entry && entry.conn === conn && conn.open && !imgApagada(key);
+  try {
+    if (!vivo()) return;
+    const dc = conn.dataChannel;
+    let enviados = 0;
+    const marcar = () => imgProgressoDestino(key, entry, (enviados - dc.bufferedAmount) / ini.tam, false);
+    conn.send(ini);
+    for (let i = 0; i < ini.total; i++) {
+      if (dc.bufferedAmount > IMG_BUFFER_MAX) await imgEsperarCanal(dc, IMG_BUFFER_MAX, vivo, marcar, 0);
+      if (!vivo()) return;
+      const a = i * IMG_PEDACO, b = Math.min(a + IMG_PEDACO, ini.tam);
+      conn.send({ t: 'img-pc', id: ini.id, i, d: buf.slice(a, b) });
+      enviados = b;
+      marcar();
+    }
+    conn.send({ t: 'img-fim', id: ini.id });
+    // espera a fila do canal esvaziar, para o "Enviando…" só sumir quando tudo saiu (até 30 s)
+    await imgEsperarCanal(dc, 0, vivo, marcar, 30000);
+  } finally {
+    imgProgressoDestino(key, entry, 1, true);
+  }
+}
+
+// Espera a fila do canal (bufferedAmount) baixar até "limite". prazo = 0: sem limite de tempo.
+async function imgEsperarCanal(dc, limite, vivo, aoEsperar, prazo) {
+  const fim = prazo ? Date.now() + prazo : Infinity;
+  while (dc.bufferedAmount > limite && dc.readyState === 'open' && vivo() && Date.now() < fim) {
+    await new Promise(ok => {
+      const pronto = () => { clearTimeout(t); dc.removeEventListener('bufferedamountlow', pronto); ok(); };
+      const t = setTimeout(pronto, 50);
+      dc.addEventListener('bufferedamountlow', pronto);
+    });
+    aoEsperar();
+  }
+}
+
+function imgProgressoDestino(key, entry, frac, fim) {
+  const env = imgEnviando.get(key);
+  const d = env && env.destinos.get(entry);
+  if (!d) return;
+  if (frac > d.frac) d.frac = Math.min(1, frac);
+  if (fim) d.fim = true;
+  imgRotuloEnvio(key);
+}
+
+function imgRotuloEnvio(key) {
+  const env = imgEnviando.get(key);
+  if (!env) return;
+  let soma = 0, acabou = true;
+  for (const d of env.destinos.values()) {
+    soma += d.fim ? 1 : d.frac;
+    if (!d.fim) acabou = false;
+  }
+  if (acabou) {
+    imgEnviando.delete(key);
+    imgRotulo(env.caixa, '');
+    return;
+  }
+  imgRotulo(env.caixa, 'Enviando… ' + Math.min(99, Math.floor(100 * soma / env.destinos.size)) + '%');
+}
+
+/* ---- miniatura no chat ---- */
+function imgTamanho(caixa, w, h) {
+  if (!w || !h) return;   // sem medidas: fica no tamanho padrão do CSS
+  const esc = Math.min(1, IMG_MINI_L / w, IMG_MINI_A / h);
+  caixa.style.width = Math.max(40, Math.round(w * esc)) + 'px';
+  caixa.style.height = Math.max(40, Math.round(h * esc)) + 'px';
+}
+
+// Troca o corpo da mensagem (criada por chatLine) pela caixa da imagem.
+function imgMontar(key, w, h, nome, who) {
+  const caixa = document.createElement('div');
+  caixa.className = 'cimg-caixa';
+  caixa.dataset.key = key;
+  imgTamanho(caixa, w, h);
+  const abrir = document.createElement('button');
+  abrir.type = 'button';
+  abrir.className = 'cimg-abrir';
+  abrir.disabled = true;
+  abrir.title = 'Ampliar imagem';
+  const img = document.createElement('img');
+  img.className = 'cimg-mini';
+  img.alt = 'Imagem de ' + who + ': ' + nome;
+  img.hidden = true;
+  abrir.append(img);
+  const rot = document.createElement('span');
+  rot.className = 'cimg-prog';
+  rot.hidden = true;
+  caixa.append(abrir, rot);
+  abrir.addEventListener('click', () => {
+    const src = img.getAttribute('src');
+    if (img.dataset.ok && src) imgAbrirVisor(src, nome, img.alt);
+  });
+  const m = msgs.get(key);
+  if (m) m.body.replaceChildren(caixa);
+  return caixa;
+}
+
+function imgRotulo(caixa, txt) {
+  const r = caixa.querySelector('.cimg-prog');
+  if (!r) return;
+  if (r.textContent !== txt) r.textContent = txt;
+  r.hidden = !txt;
+}
+
+function imgErro(caixa, msg) {
+  caixa.classList.add('cimg-erro');
+  imgRotulo(caixa, msg);
+}
+
+function imgMostrar(caixa, url) {
+  if (!caixa.isConnected) { URL.revokeObjectURL(url); return; }
+  const img = caixa.querySelector('img.cimg-mini');
+  const abrir = caixa.querySelector('.cimg-abrir');
+  img.onload = () => {
+    img.onload = img.onerror = null;
+    if (!caixa.style.width) imgTamanho(caixa, img.naturalWidth, img.naturalHeight);
+    img.hidden = false;
+    img.dataset.ok = '1';
+    abrir.disabled = false;
+    caixa.classList.add('cimg-pronta');
+  };
+  img.onerror = () => {
+    img.onload = img.onerror = null;
+    img.removeAttribute('src');
+    URL.revokeObjectURL(url);
+    imgErro(caixa, 'Não foi possível abrir a imagem.');
+  };
+  img.src = url;
+}
+
+/* ---- recebendo ---- */
+function imgIni(entry, d) {
+  if (!MSG_ID.test(String(d.id))) return;
+  const id = String(d.id);
+  const key = entry.id + '|' + id;
+  if (msgs.has(key) || imgRecebendo.has(key)) return;
+  const mime = typeof d.mime === 'string' && Object.hasOwn(IMG_TIPOS, d.mime) ? d.mime : '';
+  const tam = d.tam;
+  if (!mime || !Number.isInteger(tam) || tam < 1 || tam > IMG_MAX_BYTES) return;
+  if (d.total !== Math.ceil(tam / IMG_PEDACO)) return;
+  let ativas = 0;
+  for (const st of imgRecebendo.values()) if (st.de === entry.id) ativas++;
+  if (ativas >= IMG_SIMULTANEAS) return;
+  const medida = v => (Number.isInteger(v) && v >= 1 && v <= 50000 ? v : 0);
+  let w = medida(d.w), h = medida(d.h);
+  if (!w || !h) w = h = 0;
+  const nome = imgNomeLimpo(typeof d.nome === 'string' ? d.nome.slice(0, 200) : '', mime);
+  const who = entry.name || 'Alguém';
+  chatLine({ key, who, text: IMG_TEXTO, mine: false, icon: entry.icon, reply: cleanReply(d.reply) });
+  const caixa = imgMontar(key, w, h, nome, who);
+  const st = { key, de: entry.id, mime, tam, total: d.total, pedacos: [], bytes: 0, caixa, timer: 0 };
+  imgRecebendo.set(key, st);
+  imgRotulo(caixa, 'Recebendo… 0%');
+  imgArmarEspera(st);
+}
+
+function imgArmarEspera(st) {
+  clearTimeout(st.timer);
+  st.timer = setTimeout(() => imgFalhou(st, 'Imagem não recebida (a transferência parou).'), IMG_ESPERA_MS);
+}
+
+function imgPedaco(entry, d) {
+  if (!MSG_ID.test(String(d.id))) return;
+  const st = imgRecebendo.get(entry.id + '|' + String(d.id));
+  if (!st) return;
+  if (imgApagada(st.key) || !st.caixa.isConnected) { imgDescartar(st); return; }
+  // o canal é confiável e ordenado: só vale o próximo pedaço esperado (repetido ou fora de ordem é descartado)
+  if (d.i !== st.pedacos.length) return;
+  const dd = d.d;
+  const dados = dd instanceof ArrayBuffer ? new Uint8Array(dd)
+    : ArrayBuffer.isView(dd) ? new Uint8Array(dd.buffer, dd.byteOffset, dd.byteLength) : null;
+  const esperado = d.i === st.total - 1 ? st.tam - d.i * IMG_PEDACO : IMG_PEDACO;
+  if (!dados || dados.byteLength !== esperado) return;
+  st.pedacos.push(dados);
+  st.bytes += dados.byteLength;
+  if (st.pedacos.length === st.total) { imgConcluir(st); return; }
+  imgArmarEspera(st);
+  imgRotulo(st.caixa, 'Recebendo… ' + Math.floor(100 * st.bytes / st.tam) + '%');
+}
+
+function imgFim(entry, d) {
+  if (!MSG_ID.test(String(d.id))) return;
+  const st = imgRecebendo.get(entry.id + '|' + String(d.id));
+  // imagens completas já saíram da lista; se ainda está aqui, faltou pedaço
+  if (st) imgFalhou(st, 'Imagem incompleta: não deu para receber.');
+}
+
+function imgConcluir(st) {
+  const partes = st.pedacos;
+  imgDescartar(st);
+  if (!st.caixa.isConnected || imgApagada(st.key)) return;
+  if (st.bytes !== st.tam || imgTipoReal(partes[0]) !== st.mime) {
+    imgErro(st.caixa, 'Imagem inválida: não foi exibida.');
+    return;
+  }
+  imgRotulo(st.caixa, '');
+  imgMostrar(st.caixa, URL.createObjectURL(new Blob(partes, { type: st.mime })));
+}
+
+function imgDescartar(st) {
+  clearTimeout(st.timer);
+  if (imgRecebendo.get(st.key) === st) imgRecebendo.delete(st.key);
+  st.pedacos = [];
+}
+
+function imgFalhou(st, msg) {
+  imgDescartar(st);
+  if (st.caixa.isConnected) imgErro(st.caixa, msg);
+}
+
+// Chamado quando alguém sai da sala: o que ainda vinha dessa pessoa não vai mais chegar.
+function imgPessoaSaiu(id) {
+  for (const st of [...imgRecebendo.values()]) {
+    if (st.de === id) imgFalhou(st, 'Imagem não recebida: quem enviou saiu da sala.');
+  }
+}
+
+// Chamado ao sair da sala: interrompe envios, descarta recebimentos e libera as imagens da memória.
+function imgLimparTudo() {
+  imgGeracao++;
+  for (const st of [...imgRecebendo.values()]) imgDescartar(st);
+  imgEnviando.clear();
+  imgFecharVisor();
+  for (const img of document.querySelectorAll('#log img.cimg-mini')) {
+    const src = img.getAttribute('src');
+    if (src && src.startsWith('blob:')) URL.revokeObjectURL(src);
+  }
+}
+
+// Quando a imagem sai do chat (apagada, chat cheio ou sala nova), libera a URL e o que estava pendente.
+function imgLiberar(caixa) {
+  const key = caixa.dataset.key;
+  const st = imgRecebendo.get(key);
+  if (st && st.caixa === caixa) imgDescartar(st);
+  const env = imgEnviando.get(key);
+  if (env && env.caixa === caixa) imgEnviando.delete(key);
+  const img = caixa.querySelector('img.cimg-mini');
+  const src = img && img.getAttribute('src');
+  if (src && src.startsWith('blob:')) {
+    if (imgVisor && !imgVisor.raiz.hidden && imgVisor.img.getAttribute('src') === src) imgFecharVisor();
+    URL.revokeObjectURL(src);
+  }
+}
+new MutationObserver(muds => {
+  for (const mu of muds) {
+    for (const n of mu.removedNodes) {
+      if (n.nodeType !== 1) continue;
+      const caixas = n.classList.contains('cimg-caixa') ? [n] : n.querySelectorAll('.cimg-caixa');
+      for (const c of caixas) if (!c.isConnected) imgLiberar(c);
+    }
+  }
+}).observe($('log'), { childList: true, subtree: true });
+
+/* ---- visualizador ---- */
+function imgCriarVisor() {
+  const raiz = document.createElement('div');
+  raiz.className = 'cimg-visor';
+  raiz.id = 'cimg-visor';
+  raiz.setAttribute('role', 'dialog');
+  raiz.setAttribute('aria-modal', 'true');
+  raiz.setAttribute('aria-label', 'Imagem ampliada');
+  raiz.hidden = true;
+  const barra = document.createElement('div');
+  barra.className = 'cimg-visor-barra';
+  const nome = document.createElement('span');
+  nome.className = 'cimg-visor-nome';
+  const baixar = document.createElement('a');
+  baixar.className = 'cimg-baixar';
+  baixar.id = 'cimg-baixar';
+  baixar.textContent = 'Baixar';
+  const fechar = document.createElement('button');
+  fechar.type = 'button';
+  fechar.className = 'xbtn cimg-fechar';
+  fechar.id = 'cimg-fechar';
+  fechar.textContent = '×';
+  fechar.setAttribute('aria-label', 'Fechar imagem');
+  fechar.title = 'Fechar (Esc)';
+  barra.append(nome, baixar, fechar);
+  const img = document.createElement('img');
+  img.className = 'cimg-visor-img';
+  raiz.append(barra, img);
+  raiz.addEventListener('click', e => { if (e.target === raiz) imgFecharVisor(); });
+  fechar.addEventListener('click', imgFecharVisor);
+  document.body.append(raiz);
+  imgVisor = { raiz, nome, baixar, fechar, img };
+}
+
+function imgAbrirVisor(url, nome, alt) {
+  if (!imgVisor) imgCriarVisor();
+  const v = imgVisor;
+  v.img.src = url;
+  v.img.alt = alt;
+  v.nome.textContent = nome;
+  v.nome.title = nome;
+  v.baixar.href = url;
+  v.baixar.download = nome;
+  if (v.raiz.hidden) imgVisorVolta = document.activeElement;
+  v.raiz.hidden = false;
+  v.fechar.focus();
+}
+
+function imgFecharVisor() {
+  if (!imgVisor || imgVisor.raiz.hidden) return;
+  imgVisor.raiz.hidden = true;
+  imgVisor.img.removeAttribute('src');
+  imgVisor.baixar.removeAttribute('href');
+  const volta = imgVisorVolta;
+  imgVisorVolta = null;
+  if (volta && volta.isConnected && typeof volta.focus === 'function') volta.focus();
+}
+
+// Com o visualizador aberto: Esc fecha, Tab fica dentro dele e os atalhos da sala ficam pausados.
+window.addEventListener('keydown', e => {
+  if (!imgVisor || imgVisor.raiz.hidden) return;
+  e.stopPropagation();
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    imgFecharVisor();
+  } else if (e.key === 'Tab') {
+    e.preventDefault();
+    (document.activeElement === imgVisor.fechar ? imgVisor.baixar : imgVisor.fechar).focus();
+  }
+}, true);
+
+/* ---- botão, colar e arrastar ---- */
+$('cimg-btn').addEventListener('click', () => $('cimg-arquivo').click());
+$('cimg-arquivo').addEventListener('change', e => {
+  const arqs = [...e.target.files];
+  e.target.value = '';   // permite escolher o mesmo arquivo de novo
+  imgEnviarArquivos(arqs);
+});
+
+function imgArquivosDe(dt) {
+  const out = [];
+  if (!dt) return out;
+  if (dt.files && dt.files.length) {
+    for (const f of dt.files) if (String(f.type).startsWith('image/')) out.push(f);
+  } else if (dt.items) {
+    for (let i = 0; i < dt.items.length; i++) {
+      const it = dt.items[i];
+      if (it.kind === 'file' && String(it.type).startsWith('image/')) {
+        const f = it.getAsFile();
+        if (f) out.push(f);
+      }
+    }
+  }
+  return out;
+}
+function imgTemImagem(dt) {
+  if (!dt || !dt.items) return false;
+  for (let i = 0; i < dt.items.length; i++) {
+    if (dt.items[i].kind === 'file' && String(dt.items[i].type).startsWith('image/')) return true;
+  }
+  return false;
+}
+
+// Colar (Ctrl+V) no campo do chat. Se a área de transferência também tem texto, cola o texto normalmente.
+$('chat-input').addEventListener('paste', e => {
+  const cd = e.clipboardData;
+  if (!me || !cd || [...cd.types].includes('text/plain')) return;
+  const arqs = imgArquivosDe(cd);
+  if (!arqs.length) return;
+  e.preventDefault();
+  imgEnviarArquivos(arqs);
+});
+
+// Arrastar e soltar no chat: só imagens (os outros tipos seguem para quem cuida deles).
+const imgChat = $('chat-form').closest('.chat');
+imgChat.addEventListener('dragover', e => {
+  if (!me || !imgTemImagem(e.dataTransfer)) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'copy';
+  imgChat.classList.add('cimg-solta');
+});
+imgChat.addEventListener('dragleave', e => {
+  if (!e.relatedTarget || !imgChat.contains(e.relatedTarget)) imgChat.classList.remove('cimg-solta');
+});
+imgChat.addEventListener('drop', e => {
+  imgChat.classList.remove('cimg-solta');
+  if (!me) return;
+  const arqs = imgArquivosDe(e.dataTransfer);
+  if (!arqs.length) return;
+  e.preventDefault();
+  imgEnviarArquivos(arqs);
+});
+
+/* -------------------------------- webcam -------------------------------- */
+// A webcam vai numa chamada separada da tela: dá para transmitir as duas ao mesmo tempo.
+const camCalls = new Map();   // id -> chamada com a minha webcam
+let camStream = null;
+const CAM_KBPS = 1200;
+
+function callCam(entry) {
+  if (!camStream || !me || camCalls.has(entry.id)) return;
+  const call = me.peer.call(entry.id, camStream, { metadata: { kind: 'cam', kbps: CAM_KBPS } });
+  if (!call) return;
+  camCalls.set(entry.id, call);
+  const forget = () => { if (camCalls.get(entry.id) === call) camCalls.delete(entry.id); };
+  call.on('close', forget);
+  call.on('error', forget);
+  const pc = call.peerConnection;
+  if (pc) pc.addEventListener('connectionstatechange', async () => {
+    if (pc.connectionState !== 'connected') return;
+    for (const sender of pc.getSenders()) {
+      if (!sender.track || sender.track.kind !== 'video') continue;
+      try {
+        const prm = sender.getParameters();
+        if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}];
+        prm.encodings[0].maxBitrate = CAM_KBPS * 1000;
+        prm.encodings[0].maxFramerate = 30;
+        await sender.setParameters(prm);
+      } catch {}
+    }
+  });
+}
+
+async function startCam() {
+  if (camStream || !me) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    sys('Este navegador não deixa usar a webcam.');
+    return;
+  }
+  try {
+    // só a imagem: a voz de vocês continua no lugar de sempre, sem eco
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } },
+      audio: false,
+    });
+  } catch (e) {
+    camStream = null;
+    if (e && e.name === 'NotAllowedError') sys('A webcam foi bloqueada. Libere a câmera no cadeado ao lado do endereço do site.');
+    else if (e && e.name === 'NotFoundError') sys('Não encontrei nenhuma webcam ligada neste computador.');
+    else if (e && e.name === 'NotReadableError') sys('A webcam está sendo usada por outro programa (Discord, OBS...). Feche ele e tente de novo.');
+    else sys('Não consegui abrir a webcam' + (e && e.name ? ' (' + e.name + ').' : '.'));
+    return;
+  }
+  camStream.getVideoTracks()[0].addEventListener('ended', () => stopCam(true));
+  addTile('me:cam', camStream, null);
+  broadcast({ t: 'cam', on: true });
+  for (const e of peers.values()) callCam(e);
+  sys('Você ligou a webcam.');
+  atualizarBotaoCam();
+}
+
+function stopCam(announce) {
+  if (!camStream) return;
+  for (const c of camCalls.values()) c.close();
+  camCalls.clear();
+  camStream.getTracks().forEach(t => t.stop());
+  camStream = null;
+  removeTile('me:cam');
+  if (announce && me) { broadcast({ t: 'cam', on: false }); sys('Você desligou a webcam.'); }
+  atualizarBotaoCam();
+}
+
+function atualizarBotaoCam() {
+  const b = $('btn-cam');
+  b.textContent = camStream ? '📷 Desligar webcam' : '📷 Webcam';
+  b.classList.toggle('stop', !!camStream);
+}
+$('btn-cam').addEventListener('click', () => { if (camStream) stopCam(true); else startCam(); });
+
+/* ----------------------------- vídeos no chat ----------------------------- */
+/*
+  O vídeo vai direto de navegador para navegador, em pedaços, pela mesma conexão do chat
+  (confiável e em ordem). Nada é recodificado. Protocolo:
+    vid-ini    { id, nome, mime, tam, total, reply }  anuncia o vídeo (id = número da mensagem)
+    vid-pc     { id, i, data: ArrayBuffer }           pedaço i; todos têm VID_PEDACO bytes, menos o último
+    vid-fim    { id }                                 acabou de mandar
+    vid-cancel { id }                                 quem enviou desistiu
+    vid-ok     { id }                                 (volta) chegou inteiro
+  Apagar usa o {t:'del'} de sempre. A chave é "id-da-conexão|id", como nas outras mensagens,
+  então ninguém mexe no vídeo de outra pessoa. Quem entra depois não recebe vídeos antigos.
+*/
+const VID_TIPOS = { 'video/mp4': ['.mp4', '.m4v'], 'video/webm': ['.webm'], 'video/quicktime': ['.mov', '.qt'] };
+const VID_MAX = 50 * 1024 * 1024;     // 50 MB por vídeo
+const VID_PEDACO = 16000;             // ~16 KB: com o cabeçalho, cabe numa mensagem do PeerJS (16300) sem ele picotar
+const VID_BUF_ALTO = 1024 * 1024;     // só manda mais quando o canal tiver menos que isso esperando
+const VID_BUF_BAIXO = 256 * 1024;     // aviso de "esvaziou" do canal
+const VID_ESPERA = 60000;             // recebimento parado há 60 s é descartado
+const VID_POR_PESSOA = 3;             // recebimentos ao mesmo tempo vindos de uma mesma pessoa
+
+const vidMidias = new Map();    // chave -> partes da mensagem de vídeo na tela (e a blob URL, se já tiver)
+const vidEnvios = new Map();    // chave -> envio meu em andamento
+const vidRecebendo = new Map(); // chave -> recebimento em andamento
+let vidTimer = null;
+
+const vidDormir = ms => new Promise(r => setTimeout(r, ms));
+
+function vidUnidade(ref) {
+  if (ref < 1024 * 1024) return { div: 1024, casas: 0, nome: 'KB' };
+  return { div: 1024 * 1024, casas: ref < 10 * 1024 * 1024 ? 1 : 0, nome: 'MB' };
+}
+function vidNum(b, u) {
+  const n = b / u.div;
+  return (u.nome === 'KB' ? Math.max(1, Math.round(n)) : n)
+    .toLocaleString('pt-BR', { minimumFractionDigits: u.casas, maximumFractionDigits: u.casas });
+}
+function vidTamanho(b) { const u = vidUnidade(b); return vidNum(b, u) + ' ' + u.nome; }
+
+// nome de arquivo seguro para mostrar e para o "Baixar" (sem caminho, controle ou truque de direção do texto)
+function vidNomeLimpo(nome, mime) {
+  let n = String(nome || '')
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '')
+    .replace(/[\\/:*?"<>|]/g, '_')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80)
+    .replace(/^\.+/, '');
+  if (!n) n = 'video';
+  const exts = VID_TIPOS[mime] || [];
+  if (exts.length && !exts.some(x => n.toLowerCase().endsWith(x))) n += exts[0];
+  return n;
+}
+// texto da mensagem (aparece ao responder); sem @ nem || para não virar menção ou spoiler
+function vidRotulo(nome) { return '🎬 Vídeo: ' + nome.replace(/[@|]/g, '_'); }
+
+function vidMimeDe(file) {
+  if (Object.hasOwn(VID_TIPOS, file.type)) return file.type;
+  if (file.type) return '';
+  const n = String(file.name || '').toLowerCase();
+  for (const [mime, exts] of Object.entries(VID_TIPOS)) if (exts.some(x => n.endsWith(x))) return mime;
+  return '';
+}
+
+function vidAviso(texto) {
+  sys(texto);
+  const log = $('log');
+  log.scrollTop = log.scrollHeight;
+}
+
+// Cria a mensagem de vídeo no chat (usa o chatLine normal e troca o corpo pelo player).
+function vidCriarLinha({ key, who, icon, mine, reply, nome, tam }) {
+  vidVarrer();
+  const log = $('log');
+  const perto = mine || log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  chatLine({ key, who, text: vidRotulo(nome), mine, icon, reply });
+  const m = msgs.get(key);
+
+  const box = document.createElement('div');
+  box.className = 'cvid-box';
+  const tela = document.createElement('div');
+  tela.className = 'cvid-tela';
+  const espera = document.createElement('div');
+  espera.className = 'cvid-espera';
+  espera.textContent = '🎬';
+  tela.append(espera);
+
+  const info = document.createElement('div');
+  info.className = 'cvid-info';
+  const nomeEl = document.createElement('span');
+  nomeEl.className = 'cvid-nome';
+  nomeEl.textContent = nome;
+  nomeEl.title = nome;
+  const tamEl = document.createElement('span');
+  tamEl.className = 'cvid-tam';
+  tamEl.textContent = vidTamanho(tam);
+  const link = document.createElement('a');
+  link.className = 'cvid-baixar';
+  link.textContent = 'Baixar';
+  link.hidden = true;
+  info.append(nomeEl, tamEl, link);
+
+  const prog = document.createElement('div');
+  prog.className = 'cvid-prog';
+  const status = document.createElement('span');
+  status.className = 'cvid-status';
+  const barra = document.createElement('div');
+  barra.className = 'cvid-barra';
+  barra.setAttribute('role', 'progressbar');
+  barra.setAttribute('aria-label', mine ? 'Envio do vídeo' : 'Recebimento do vídeo');
+  barra.setAttribute('aria-valuemin', '0');
+  barra.setAttribute('aria-valuemax', '100');
+  const fill = document.createElement('span');
+  barra.append(fill);
+  prog.append(status, barra);
+  let cancelar = null;
+  if (mine) {
+    cancelar = document.createElement('button');
+    cancelar.type = 'button';
+    cancelar.className = 'mact cvid-cancelar';
+    cancelar.textContent = 'Cancelar';
+    cancelar.addEventListener('click', () => vidCancelarEnvio(key));
+    prog.append(cancelar);
+  }
+  box.append(tela, info, prog);
+  m.body.replaceChildren(box);
+  if (perto) log.scrollTop = log.scrollHeight;
+
+  const v = { key, li: m.li, tela, link, prog, status, barra, fill, cancelar, video: null, url: null, nome, pct: -1, txt: '' };
+  vidMidias.set(key, v);
+  return v;
+}
+
+function vidProgresso(v, pct, texto) {
+  if (v.pct === pct && v.txt === texto) return;
+  v.pct = pct;
+  v.txt = texto;
+  v.fill.style.width = pct + '%';
+  v.barra.setAttribute('aria-valuenow', String(pct));
+  v.status.textContent = texto;
+}
+
+function vidMostrarVideo(v, url) {
+  v.url = url;
+  const video = document.createElement('video');
+  video.controls = true;
+  video.preload = 'metadata';
+  video.playsInline = true;
+  video.setAttribute('aria-label', 'Vídeo: ' + v.nome);
+  video.addEventListener('loadedmetadata', () => {
+    const log = $('log');
+    if (log.scrollHeight - log.scrollTop - log.clientHeight < 360) log.scrollTop = log.scrollHeight;
+  });
+  video.addEventListener('error', () => {
+    if (!v.url || v.video !== video) return;
+    const aviso = document.createElement('div');
+    aviso.className = 'cvid-espera cvid-erro';
+    aviso.textContent = 'Este navegador não conseguiu tocar esse vídeo. Use "Baixar" para abrir em outro programa.';
+    v.tela.replaceChildren(aviso);
+  });
+  video.src = url;
+  v.video = video;
+  v.tela.replaceChildren(video);
+  v.link.href = url;
+  v.link.download = v.nome;
+  v.link.hidden = false;
+}
+
+// Some com tudo que o vídeo ocupa: player, link, blob URL e transferências em andamento.
+function vidLiberar(key) {
+  const envio = vidEnvios.get(key);
+  if (envio) envio.cancelado = true;
+  const r = vidRecebendo.get(key);
+  if (r) { vidRecebendo.delete(key); r.pedacos = null; }
+  const v = vidMidias.get(key);
+  if (v) {
+    vidMidias.delete(key);
+    const url = v.url;
+    v.url = null;
+    if (v.video) {
+      try { v.video.pause(); } catch {}
+      v.video.removeAttribute('src');
+      try { v.video.load(); } catch {}
+    }
+    v.link.removeAttribute('href');
+    if (url) URL.revokeObjectURL(url);
+  }
+  vidPararTimerSeVazio();
+}
+
+// Encerra a mensagem de vídeo com um aviso no lugar (cancelado, incompleto, interrompido…).
+function vidEncerrar(key, texto) {
+  markDeleted(key);
+  vidLiberar(key);
+  const m = msgs.get(key);
+  if (m && m.deleted) m.body.textContent = texto;
+}
+
+// mensagens que saíram do chat (limite de 300 linhas, sala nova) não seguram memória
+function vidVarrer() {
+  for (const [key, v] of [...vidMidias]) {
+    if (v.li.isConnected) continue;
+    const e = vidEnvios.get(key);
+    if (e && !e.cancelado && me) { e.cancelado = true; broadcast({ t: 'vid-cancel', id: e.id }); }
+    vidLiberar(key);
+  }
+}
+
+function vidLigarTimer() {
+  if (!vidTimer) vidTimer = setInterval(vidVigiar, 5000);
+}
+function vidPararTimerSeVazio() {
+  if (vidTimer && !vidRecebendo.size) { clearInterval(vidTimer); vidTimer = null; }
+}
+function vidVigiar() {
+  const agora = Date.now();
+  for (const r of [...vidRecebendo.values()]) {
+    if (agora - r.ultimo > VID_ESPERA) vidEncerrar(r.key, 'O vídeo não chegou: ficou mais de 60 segundos sem receber nada.');
+  }
+  vidVarrer();
+  vidPararTimerSeVazio();
+}
+
+/* --- enviar --- */
+async function vidEnviar(file) {
+  if (!me || !file) return;
+  const eu = me;
+  const mime = vidMimeDe(file);
+  const nome = vidNomeLimpo(file.name, mime);
+  if (!mime) { vidAviso('🎬 "' + nome + '" não foi enviado: só dá para mandar vídeos MP4, WebM ou MOV.'); return; }
+  if (file.size > VID_MAX) {
+    vidAviso('🎬 "' + nome + '" tem ' + vidTamanho(file.size) + ' e passa do limite de 50 MB por vídeo. Ele não foi enviado.');
+    return;
+  }
+  if (!file.size) { vidAviso('🎬 "' + nome + '" está vazio e não foi enviado.'); return; }
+  let buf;
+  try { buf = await file.arrayBuffer(); } catch { vidAviso('🎬 Não consegui ler "' + nome + '". Ele não foi enviado.'); return; }
+  if (me !== eu) return; // saiu da sala enquanto lia o arquivo
+  const tam = buf.byteLength;
+  if (!tam || tam > VID_MAX) { vidAviso('🎬 "' + nome + '" não foi enviado (tamanho inválido).'); return; }
+  const total = Math.ceil(tam / VID_PEDACO);
+
+  const id = String(++msgSeq);
+  const key = me.peer.id + '|' + id;
+  let reply = null;
+  const orig = replyTo && msgs.get(replyTo);
+  if (orig && !orig.deleted) reply = { key: replyTo, who: orig.who, text: snippet(orig.text, 140) };
+  cancelReply();
+  const v = vidCriarLinha({ key, who: me.name, icon: me.icon, mine: true, reply, nome, tam });
+  vidMostrarVideo(v, URL.createObjectURL(new Blob([buf], { type: mime })));
+
+  const envio = { key, id, tam, cancelado: false, destinos: new Map() };
+  vidEnvios.set(key, envio);
+  const ini = { t: 'vid-ini', id, nome, mime, tam, total, reply };
+  const alvos = [...peers.values()].filter(e => e.conn && e.conn.open && e.conn.dataChannel);
+  for (const e of alvos) {
+    envio.destinos.set(e.id, { entry: e, conn: e.conn, dc: e.conn.dataChannel, enviados: 0, pronto: false, falhou: false });
+  }
+  vidAtualizarEnvio(envio);
+  const tique = setInterval(() => vidAtualizarEnvio(envio), 250);
+  try {
+    await Promise.all([...envio.destinos.values()].map(d => vidEnviarPara(envio, d, ini, buf, total, eu)));
+  } finally {
+    clearInterval(tique);
+    if (vidEnvios.get(key) === envio) vidEnvios.delete(key);
+  }
+  if (envio.cancelado || !vidMidias.has(key)) return;
+  const entregues = [...envio.destinos.values()].filter(d => d.pronto).length;
+  let fim = 'Enviado ✓';
+  if (!envio.destinos.size) fim = 'Não tinha ninguém na sala para receber.';
+  else if (!entregues) fim = 'Ninguém recebeu: a conexão caiu.';
+  vidProgresso(v, 100, fim);
+  v.barra.hidden = true;
+  if (v.cancelar) v.cancelar.remove();
+}
+
+function vidEsperarCanal(dc) {
+  return new Promise(res => {
+    let feito = false;
+    const fim = () => {
+      if (feito) return;
+      feito = true;
+      clearTimeout(t);
+      dc.removeEventListener('bufferedamountlow', fim);
+      dc.removeEventListener('close', fim);
+      res();
+    };
+    const t = setTimeout(fim, 250); // se o aviso não vier, confere de novo
+    try { dc.bufferedAmountLowThreshold = VID_BUF_BAIXO; } catch {}
+    dc.addEventListener('bufferedamountlow', fim);
+    dc.addEventListener('close', fim);
+  });
+}
+
+// Manda o vídeo para uma pessoa, sem encher o canal: espera esvaziar antes de mandar mais.
+async function vidEnviarPara(envio, d, ini, buf, total, eu) {
+  const { entry, conn, dc } = d;
+  const vale = () => !envio.cancelado && me === eu && peers.get(entry.id) === entry &&
+    entry.conn === conn && conn.open && dc.readyState === 'open';
+  try {
+    if (!vale()) { d.falhou = true; return; }
+    conn.send(ini);
+    for (let i = 0; i < total; i++) {
+      while (dc.bufferedAmount > VID_BUF_ALTO) {
+        await vidEsperarCanal(dc);
+        if (!vale()) { d.falhou = true; return; }
+      }
+      if (!vale()) { d.falhou = true; return; }
+      const a = i * VID_PEDACO;
+      const b = Math.min(a + VID_PEDACO, buf.byteLength);
+      conn.send({ t: 'vid-pc', id: envio.id, i, data: buf.slice(a, b) });
+      d.enviados = b;
+      if ((i & 255) === 255) await vidDormir(0); // deixa a página respirar de vez em quando
+    }
+    conn.send({ t: 'vid-fim', id: envio.id });
+    // pronto quando a pessoa confirmar (vid-ok) ou quando tudo já tiver saído pelo canal
+    while (!d.pronto && dc.bufferedAmount > 0) {
+      await vidDormir(200);
+      if (!vale()) { if (!d.pronto) d.falhou = true; return; }
+    }
+    d.pronto = true;
+  } catch (err) {
+    console.warn('vídeo: envio falhou', err);
+    d.falhou = true;
+  }
+}
+
+function vidAtualizarEnvio(envio) {
+  const v = vidMidias.get(envio.key);
+  if (!v || envio.cancelado) return;
+  let feito = 0, n = 0;
+  for (const d of envio.destinos.values()) {
+    if (d.falhou) continue;
+    n++;
+    feito += d.pronto ? envio.tam : Math.max(0, Math.min(envio.tam, d.enviados - (d.dc.bufferedAmount || 0)));
+  }
+  const pct = n ? Math.min(100, Math.floor(feito / (n * envio.tam) * 100)) : 100;
+  vidProgresso(v, pct, 'Enviando… ' + pct + '%');
+}
+
+function vidCancelarEnvio(key) {
+  const e = vidEnvios.get(key);
+  if (!e || e.cancelado) return;
+  e.cancelado = true;
+  broadcast({ t: 'vid-cancel', id: e.id });
+  vidEncerrar(key, 'Você cancelou o envio do vídeo.');
+}
+
+/* --- receber (tudo que chega é conferido) --- */
+function vidChave(entry, d) {
+  return typeof d.id === 'string' && MSG_ID.test(d.id) ? entry.id + '|' + d.id : '';
+}
+
+function vidOnIni(entry, d) {
+  if (!me) return;
+  const key = vidChave(entry, d);
+  if (!key || msgs.has(key) || vidRecebendo.has(key) || vidMidias.has(key)) return;
+  const mime = typeof d.mime === 'string' && Object.hasOwn(VID_TIPOS, d.mime) ? d.mime : '';
+  const tam = d.tam;
+  if (!mime || !Number.isSafeInteger(tam) || tam < 1 || tam > VID_MAX) return;
+  const total = Math.ceil(tam / VID_PEDACO);
+  if (d.total !== total) return;
+  let ativos = 0;
+  for (const r of vidRecebendo.values()) if (r.de === entry.id) ativos++;
+  if (ativos >= VID_POR_PESSOA) return;
+  const nome = vidNomeLimpo(typeof d.nome === 'string' ? d.nome.slice(0, 300) : '', mime);
+  const v = vidCriarLinha({
+    key, who: entry.name || 'Alguém', icon: entry.icon, mine: false, reply: cleanReply(d.reply), nome, tam,
+  });
+  const r = { key, de: entry.id, mime, tam, total, pedacos: new Array(total), recebidos: 0, bytes: 0, ultimo: Date.now(), v };
+  vidRecebendo.set(key, r);
+  vidProgressoRecebendo(r);
+  vidLigarTimer();
+}
+
+function vidProgressoRecebendo(r) {
+  const pct = Math.min(100, Math.floor(r.bytes / r.tam * 100));
+  const u = vidUnidade(r.tam);
+  vidProgresso(r.v, pct, 'Recebendo… ' + pct + '% (' + vidNum(r.bytes, u) + ' de ' + vidNum(r.tam, u) + ' ' + u.nome + ')');
+}
+
+function vidOnPedaco(entry, d) {
+  const key = vidChave(entry, d);
+  const r = key && vidRecebendo.get(key);
+  if (!r || r.de !== entry.id) return;
+  const i = d.i;
+  if (!Number.isInteger(i) || i < 0 || i >= r.total || r.pedacos[i]) return;
+  let data = d.data;
+  if (ArrayBuffer.isView(data)) data = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+  if (!(data instanceof ArrayBuffer)) return;
+  const esperado = i === r.total - 1 ? r.tam - i * VID_PEDACO : VID_PEDACO;
+  if (data.byteLength !== esperado) return;
+  r.pedacos[i] = data;
+  r.recebidos++;
+  r.bytes += data.byteLength;
+  r.ultimo = Date.now();
+  if (r.recebidos === r.total) vidConcluir(entry, r);
+  else vidProgressoRecebendo(r);
+}
+
+function vidConcluir(entry, r) {
+  vidRecebendo.delete(r.key);
+  vidPararTimerSeVazio();
+  const blob = new Blob(r.pedacos, { type: r.mime });
+  r.pedacos = null;
+  if (blob.size !== r.tam || !vidMidias.has(r.key) || !r.v.li.isConnected) { vidLiberar(r.key); return; }
+  vidMostrarVideo(r.v, URL.createObjectURL(blob));
+  r.v.prog.hidden = true;
+  try { if (entry.conn && entry.conn.open) entry.conn.send({ t: 'vid-ok', id: r.key.slice(r.key.lastIndexOf('|') + 1) }); } catch {}
+}
+
+function vidOnFim(entry, d) {
+  const key = vidChave(entry, d);
+  if (key && vidRecebendo.has(key)) vidEncerrar(key, 'O vídeo chegou incompleto e foi descartado.');
+}
+
+function vidOnCancel(entry, d) {
+  const key = vidChave(entry, d);
+  if (key && vidMidias.has(key)) vidEncerrar(key, (entry.name || 'Alguém') + ' cancelou o envio do vídeo.');
+}
+
+function vidOnOk(entry, d) {
+  if (!me || typeof d.id !== 'string' || !MSG_ID.test(d.id)) return;
+  const envio = vidEnvios.get(me.peer.id + '|' + d.id);
+  const dest = envio && envio.destinos.get(entry.id);
+  if (dest && dest.entry === entry && !dest.falhou) { dest.pronto = true; vidAtualizarEnvio(envio); }
+}
+
+// quem saiu no meio de um envio para mim: descarta o que estava chegando
+function vidPessoaSaiu(id) {
+  for (const r of [...vidRecebendo.values()]) {
+    if (r.de === id) vidEncerrar(r.key, 'O envio do vídeo foi interrompido: a pessoa saiu da sala.');
+  }
+}
+// eu saí da sala: para meus envios e libera todos os vídeos
+function vidSairDaSala() {
+  if (me) {
+    for (const e of vidEnvios.values()) {
+      if (!e.cancelado) { e.cancelado = true; broadcast({ t: 'vid-cancel', id: e.id }); }
+    }
+  }
+  for (const key of [...vidMidias.keys()]) vidLiberar(key);
+  for (const r of vidRecebendo.values()) r.pedacos = null;
+  vidRecebendo.clear();
+  vidPararTimerSeVazio();
+}
+
+// Ganchos na limpeza que já existe (sem mexer no código dela): apagar, alguém sair, eu sair.
+markDeleted = (orig => function (key) { vidLiberar(key); return orig.apply(this, arguments); })(markDeleted);
+dropPeer = (orig => function (id) { const r = orig.apply(this, arguments); vidPessoaSaiu(id); return r; })(dropPeer);
+leaveRoom = (orig => function () { vidSairDaSala(); return orig.apply(this, arguments); })(leaveRoom);
+
+/* --- botão 🎬 e arrastar/soltar no chat --- */
+$('cvid-btn').addEventListener('click', () => {
+  if (!$('sticker-pop').hidden) closeStickers();
+  $('cvid-arquivo').click();
+});
+$('cvid-arquivo').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (f) vidEnviar(f);
+});
+
+const vidZona = $('chat-form').closest('.chat');
+let vidArrasto = 0;
+function vidTemVideo(dt) {
+  if (!dt || !dt.items) return false;
+  for (const it of dt.items) if (it.kind === 'file' && /^video\//i.test(it.type)) return true;
+  return false;
+}
+function vidFimArrasto() { vidArrasto = 0; vidZona.classList.remove('cvid-arrastando'); }
+vidZona.addEventListener('dragenter', e => {
+  if (!vidTemVideo(e.dataTransfer)) return;
+  e.preventDefault();
+  vidArrasto++;
+  vidZona.classList.add('cvid-arrastando');
+});
+vidZona.addEventListener('dragover', e => {
+  if (!vidTemVideo(e.dataTransfer)) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'copy';
+});
+vidZona.addEventListener('dragleave', e => {
+  if (!vidTemVideo(e.dataTransfer)) return;
+  if (--vidArrasto <= 0) vidFimArrasto();
+});
+vidZona.addEventListener('drop', e => {
+  const arquivos = [...((e.dataTransfer && e.dataTransfer.files) || [])].filter(f => /^video\//i.test(f.type));
+  vidFimArrasto();
+  if (!arquivos.length) return; // não é vídeo: deixa para quem cuida de outros tipos
+  e.preventDefault();
+  for (const f of arquivos) vidEnviar(f);
+});
+window.addEventListener('dragend', vidFimArrasto);
+
+/* --------------------- webcams numa janelinha flutuante --------------------- */
+// Uma janela "picture-in-picture" fica por cima de tudo, inclusive do jogo, e dá para arrastar.
+let pipWin = null;
+const camTiles = () => [...tiles.entries()].filter(([k]) => ehCam(k));
+
+function atualizarPip() {
+  $('btn-pip').hidden = camTiles().length === 0;
+  if (!pipWin) return;
+  const grade = pipWin.document.getElementById('cams');
+  if (!grade) return;
+  grade.replaceChildren();
+  const lista = camTiles();
+  if (!lista.length) { fecharPip(); return; }
+  for (const [key, t] of lista) {
+    const box = pipWin.document.createElement('figure');
+    const v = pipWin.document.createElement('video');
+    v.autoplay = true; v.muted = true; v.playsInline = true;
+    v.srcObject = t.video.srcObject;
+    const nome = pipWin.document.createElement('figcaption');
+    nome.textContent = (donoDe(key) === 'me' ? 'Você' : (tileOwnerName(key) || 'Alguém'));
+    box.append(v, nome);
+    grade.append(box);
+    v.play().catch(() => {});
+  }
+}
+
+function fecharPip() {
+  if (pipWin) { try { pipWin.close(); } catch {} }
+  pipWin = null;
+  $('btn-pip').textContent = '🪟 Webcams flutuando';
+}
+
+async function abrirPip() {
+  const lista = camTiles();
+  if (!lista.length) return;
+  if (pipWin) { fecharPip(); return; }
+  // Chrome e Edge: uma janelinha só com todas as webcams
+  if ('documentPictureInPicture' in window) {
+    try {
+      pipWin = await documentPictureInPicture.requestWindow({ width: 320, height: Math.min(720, 200 * lista.length + 20) });
+    } catch (e) { pipWin = null; sys('Não consegui abrir a janelinha flutuante.'); return; }
+    const d = pipWin.document;
+    const st = d.createElement('style');
+    st.textContent = 'html,body{margin:0;height:100%;background:#0b0b0e;font-family:system-ui,sans-serif}' +
+      '#cams{display:grid;gap:4px;padding:4px;height:100%;box-sizing:border-box;grid-auto-rows:1fr}' +
+      'figure{position:relative;margin:0;min-height:0;border-radius:8px;overflow:hidden;background:#000}' +
+      'video{width:100%;height:100%;object-fit:cover;display:block}' +
+      'figcaption{position:absolute;left:6px;bottom:6px;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:999px}';
+    d.head.append(st);
+    const grade = d.createElement('div');
+    grade.id = 'cams';
+    d.body.append(grade);
+    pipWin.addEventListener('pagehide', () => { pipWin = null; $('btn-pip').textContent = '🪟 Webcams flutuando'; });
+    $('btn-pip').textContent = '🪟 Fechar janelinha';
+    atualizarPip();
+    return;
+  }
+  // outros navegadores: solta uma webcam por vez (a de outra pessoa, se tiver)
+  const alvo = lista.find(([k]) => donoDe(k) !== 'me') || lista[0];
+  const v = alvo[1].video;
+  if (v.requestPictureInPicture) {
+    try { await v.requestPictureInPicture(); } catch { sys('Não consegui abrir a janelinha flutuante neste navegador.'); }
+  } else {
+    sys('Este navegador não tem janelinha flutuante. Use o Chrome ou o Edge.');
+  }
+}
+$('btn-pip').addEventListener('click', abrirPip);
 
 $('btn-share').addEventListener('click', () => {
   if (shareStream) stopShare(true); else startShare();
