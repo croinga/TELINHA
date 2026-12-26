@@ -834,6 +834,9 @@
     color:var(--fg);background:var(--bg);background-image:radial-gradient(ellipse 80% 70% at 50% 45%,var(--panel-2),var(--bg));
     animation:uno-in .18s ease-out}
   .uno:focus{outline:none}
+  /* ambiente escolhido pelo dono da mesa: a foto fica atrás da mesa, com um véu para as cartas se destacarem */
+  .uno.tem-fundo{background-image:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(8,10,14,.15),rgba(8,10,14,.6)),var(--uno-fundo);background-size:cover;background-position:center}
+  .uno.tem-fundo .uno-bar{background:rgba(12,14,20,.72);backdrop-filter:blur(6px)}
   @keyframes uno-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
   .uno-bar{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;min-width:0;
     padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));
@@ -945,6 +948,9 @@
   .ushout:not(:disabled):hover{filter:brightness(1.08)}
   .ushout:not(:disabled):active{translate:0 2px;box-shadow:0 2px 0 #8f1c20}
   .ushout:disabled{opacity:.4;cursor:default;box-shadow:none}
+  @media (prefers-reduced-motion:no-preference){ .ushout.vale{animation:uno-pulsa .7s ease-in-out infinite alternate} }
+  @keyframes uno-pulsa{from{transform:scale(1)}to{transform:scale(1.1)}}
+  .useat.alvo .useat-av{box-shadow:0 0 0 4px #e5484d,0 0 22px rgba(229,72,77,.6)}
   .ushout:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
   /* escolher a cor do coringa */
@@ -6239,7 +6245,7 @@ function unoPublic() {
     top: H.discard.length ? unoTop() : null,
     color: H.color, turn: H.players[H.turn] || '', dir: H.dir, deck: H.deck.length,
     drawnBy: H.drawn ? H.drawn.id : '', drawnCard: H.drawn ? H.drawn.cardId : -1,
-    log: H.log, winner: H.winner,
+    log: H.log, winner: H.winner, alvo: H.alvo || '',
   };
 }
 function unoPublish() {
@@ -6254,15 +6260,90 @@ function unoPublish() {
   if (!unoHost.players.includes(myId())) unoHand = [];
   unoApplyState(s);
 }
+/* ---------- ambiente da mesa: o dono da mesa escolhe uma imagem para o fundo ---------- */
+let unoFundo = '', unoFundoDe = '';   // imagem e de quem ela veio (o dono da mesa)
+const UNO_FUNDO_MAX = 190000;         // cabe numa mensagem só do canal
+const UNO_FUNDO_OK = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
+function unoFundoValido(v) { return typeof v === 'string' && v.length <= UNO_FUNDO_MAX && UNO_FUNDO_OK.test(v); }
+function unoFundoAplicar() {
+  const box = $('uno');
+  if (!box) return;
+  const vale = !!(unoFundo && unoView && unoView.host === unoFundoDe);
+  box.classList.toggle('tem-fundo', vale);
+  if (vale) box.style.setProperty('--uno-fundo', 'url("' + unoFundo + '")');
+  else box.style.removeProperty('--uno-fundo');
+}
+function unoFundoEnviar(entry) {
+  if (!unoHost) return;
+  const msg = { t: 'uno', op: 'fundo', img: unoHost.fundo || '' };
+  if (entry) { try { entry.conn.send(msg); } catch {} } else broadcast(msg);
+}
+function unoFundoDefinir(img) {
+  if (!unoHost) return;
+  unoHost.fundo = img;
+  unoFundo = img; unoFundoDe = myId();
+  try { if (img) localStorage.setItem('telinha:unofundo', img); else localStorage.removeItem('telinha:unofundo'); } catch {}
+  unoFundoEnviar();
+  unoFundoAplicar();
+  unoRender();
+}
+// deixa a foto do tamanho da tela, leve o bastante para mandar para todo mundo
+async function unoFundoPreparar(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = new Image();
+    await new Promise((ok, falhou) => { im.onload = ok; im.onerror = falhou; im.src = url; });
+    for (const [w, q] of [[1600, 0.78], [1280, 0.72], [1280, 0.6], [1024, 0.6], [854, 0.55], [640, 0.5]]) {
+      const h = Math.round(w * 9 / 16);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const k = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+      const dw = im.naturalWidth * k, dh = im.naturalHeight * k;
+      cv.getContext('2d').drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      let d = cv.toDataURL('image/webp', q);
+      if (!d.startsWith('data:image/webp')) d = cv.toDataURL('image/jpeg', q);
+      if (d.length <= UNO_FUNDO_MAX) return d;
+    }
+    return '';
+  } finally { URL.revokeObjectURL(url); }
+}
+let unoFundoInput = null;
+function unoFundoEscolher() {
+  if (!unoFundoInput) {
+    unoFundoInput = document.createElement('input');
+    unoFundoInput.type = 'file'; unoFundoInput.accept = 'image/*'; unoFundoInput.hidden = true; unoFundoInput.id = 'uno-fundo-arq';
+    unoFundoInput.addEventListener('change', async () => {
+      const f = unoFundoInput.files[0];
+      unoFundoInput.value = '';
+      if (!f) return;
+      if (!/^image\//.test(f.type)) { toast('Escolha um arquivo de imagem (JPG, PNG, WEBP...).'); return; }
+      try {
+        const d = await unoFundoPreparar(f);
+        if (!d) { toast('Não consegui deixar essa imagem leve o bastante. Tente outra.'); return; }
+        unoFundoDefinir(d);
+        toast('🖼️ Ambiente da mesa trocado para todo mundo.');
+      } catch { toast('Não consegui abrir essa imagem.'); }
+    });
+    document.body.append(unoFundoInput);
+  }
+  unoFundoInput.click();
+}
+
 function unoCreate() {
   if (unoView && unoView.phase !== 'end' && unoView.host !== myId()) return;
   unoHost = {
     phase: 'lobby', players: [myId()], hands: new Map(), deck: [], discard: [],
-    color: '', turn: 0, dir: 1, drawn: null, called: new Set(), winner: '',
+    color: '', turn: 0, dir: 1, drawn: null, called: new Set(), winner: '', alvo: '',
     log: 'Mesa aberta! Esperando os jogadores entrarem.',
   };
+  // o último ambiente que você escolheu volta junto
+  let salvo = '';
+  try { salvo = localStorage.getItem('telinha:unofundo') || ''; } catch {}
+  unoHost.fundo = unoFundoValido(salvo) ? salvo : '';
+  unoFundo = unoHost.fundo; unoFundoDe = myId();
   unoOpen = true;
   unoPublish();
+  unoFundoEnviar();
+  unoFundoAplicar();
 }
 function unoStart() {
   const H = unoHost;
@@ -6280,6 +6361,7 @@ function unoStart() {
   H.turn = unoRand(H.players.length);
   H.drawn = null;
   H.called = new Set();
+  H.alvo = '';
   H.winner = '';
   H.phase = 'play';
   H.log = 'A partida começou! ' + unoName(H.players[H.turn]) + ' começa.';
@@ -6314,6 +6396,7 @@ function unoClose() {
   unoHand = [];
   unoPicking = null;
   sys('🃏 A mesa de CroingUNO foi fechada.');
+  unoFundoAplicar();
   unoRender();
 }
 
@@ -6339,7 +6422,7 @@ function unoAct(from, a) {
     if (from === myId() && H.phase === 'end') {
       H.phase = 'lobby';
       H.players = H.players.filter(id => id === myId() || peers.has(id));
-      H.hands = new Map(); H.deck = []; H.discard = []; H.called = new Set(); H.drawn = null; H.winner = ''; H.color = '';
+      H.hands = new Map(); H.deck = []; H.discard = []; H.called = new Set(); H.drawn = null; H.winner = ''; H.color = ''; H.alvo = '';
       H.log = 'Nova rodada! Quem está na mesa continua; quem quiser, pode entrar.';
       unoPublish();
     }
@@ -6350,20 +6433,27 @@ function unoAct(from, a) {
   if (!hand) return;
   const n = H.players.length;
 
-  if (a.op === 'uno') {
-    if (hand.length <= 2 && !H.called.has(from)) { H.called.add(from); H.log = unoName(from) + ' gritou CROINGUNO!'; }
-    return unoPublish();
-  }
-  if (a.op === 'catch') {
-    const t = a.target;
-    const th = H.hands.get(t);
-    if (t !== from && th && th.length === 1 && !H.called.has(t)) {
-      th.push(...unoDraw(2));
-      H.log = unoName(from) + ' pegou ' + unoName(t) + ' sem gritar CroingUNO! ' + unoName(t) + ' comprou 2.';
+  // UNO!: só vale quando alguém acabou de ficar com 1 carta. Quem gritar primeiro decide:
+  // se for a própria pessoa, ela fica salva; se for outra, ela compra 2.
+  // ("catch" é o botão antigo "Pegar!": conta como alguém gritando antes.)
+  if (a.op === 'uno' || a.op === 'catch') {
+    const t = H.alvo, th = t && H.hands.get(t);
+    if (th && th.length === 1) {
+      if (from === t) {
+        H.called.add(t);
+        H.log = unoName(t) + ' gritou CROINGUNO! Está salvo.';
+      } else {
+        th.push(...unoDraw(2));
+        H.called.delete(t);
+        H.log = unoName(from) + ' gritou UNO antes de ' + unoName(t) + '! ' + unoName(t) + ' comprou 2.';
+      }
     }
+    H.alvo = '';
     return unoPublish();
   }
   if (from !== H.players[H.turn]) return unoPublish(); // não é a vez dessa pessoa
+  // quando o próximo começa a vez (compra ou joga), acabou o tempo de pegar quem ficou com 1 carta
+  if (H.alvo && H.alvo !== from && (a.op === 'draw' || a.op === 'play')) H.alvo = '';
 
   if (a.op === 'draw') {
     if (H.drawn) return unoPublish();
@@ -6371,6 +6461,7 @@ function unoAct(from, a) {
     if (!c) { unoAdvance(1); H.log = 'Acabaram as cartas para comprar. ' + unoName(from) + ' passou a vez.'; return unoPublish(); }
     hand.push(c);
     H.called.delete(from);
+    if (H.alvo === from) H.alvo = '';
     if (unoPlayable(c)) {
       H.drawn = { id: from, cardId: c.id };
       H.log = unoName(from) + ' comprou uma carta e pode jogá-la.';
@@ -6399,7 +6490,8 @@ function unoAct(from, a) {
     H.discard.push(card);
     H.color = card.c === 'w' ? a.color : card.c;
     H.drawn = null;
-    if (hand.length !== 1) H.called.delete(from);
+    H.called.delete(from);
+    if (H.alvo === from) H.alvo = '';
     let txt = unoName(from) + ' jogou ' + unoCardName(card, card.c === 'w' ? H.color : '');
     if (!hand.length) {
       H.phase = 'end';
@@ -6416,10 +6508,11 @@ function unoAct(from, a) {
       const k = card.v === '+2' ? 2 : 4;
       H.hands.get(nextId).push(...unoDraw(k));
       H.called.delete(nextId);
+      if (H.alvo === nextId) H.alvo = '';
       unoAdvance(2);
       txt += '. ' + unoName(nextId) + ' comprou ' + k + ' e perdeu a vez';
     } else unoAdvance(1);
-    if (hand.length === 1 && !H.called.has(from)) txt += '. Ficou com 1 carta e não gritou CroingUNO';
+    if (hand.length === 1) { H.alvo = from; txt += '. Ficou com 1 carta: quem gritar UNO primeiro?'; }
     H.log = txt + '.';
     return unoPublish();
   }
@@ -6460,12 +6553,184 @@ function unoCleanState(s, host) {
     drawnCard: Number.isInteger(s.drawnCard) ? s.drawnCard : -1,
     log: typeof s.log === 'string' ? s.log.slice(0, 240) : '',
     winner: String(s.winner || '').slice(0, 120),
+    alvo: String(s.alvo || '').slice(0, 120),
   };
 }
 function unoPlayerName(s, id) {
   const p = s && s.players.find(x => x.id === id);
   return p ? p.name : (id === myId() ? me.name : 'Alguém');
 }
+/* ---------------------------- sons do CroingUNO ---------------------------- */
+// Timbres suaves: marimba (madeira), sininho e o "fffp" de carta de papel, com um eco curtinho de sala.
+let unoSomOn = true;
+try { unoSomOn = localStorage.getItem('telinha:unosom') !== '0'; } catch {}
+let unoSomRede = null;   // { c, entrada, eco }
+function unoSomSaida() {
+  if (!unoSomOn) return null;
+  const c = audioCtx();
+  if (!c || settings.notifVol <= 0) return null;
+  if (!unoSomRede || unoSomRede.c !== c) {
+    const mestre = c.createGain();
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.003; comp.release.value = 0.2;
+    mestre.connect(comp); comp.connect(c.destination);
+    // eco de sala: ruído que some aos poucos, filtrado para não chiar
+    const seg = 1.1, n = Math.floor(c.sampleRate * seg);
+    const ir = c.createBuffer(2, n, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < n; i++) { lp = lp * 0.55 + (Math.random() * 2 - 1) * 0.45; d[i] = lp * Math.pow(1 - i / n, 3.2); }
+    }
+    const conv = c.createConvolver(); conv.buffer = ir;
+    const molhado = c.createGain(); molhado.gain.value = 0.22;
+    conv.connect(molhado); molhado.connect(mestre);
+    unoSomRede = { c, mestre, eco: conv };
+  }
+  unoSomRede.mestre.gain.value = Math.pow(settings.notifVol / 100, 1.6) * 0.9;
+  return unoSomRede;
+}
+// liga uma voz no som seco e um pouco no eco
+function unoVoz(r, t0, ecoQt = 1) {
+  const g = r.c.createGain();
+  g.connect(r.mestre);
+  const e = r.c.createGain(); e.gain.value = ecoQt; g.connect(e); e.connect(r.eco);
+  return g;
+}
+function unoEnv(g, t0, pico, ataque, dura) {
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(pico, t0 + ataque);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dura);
+}
+function unoSeno(r, dest, f, t0, pico, ataque, dura, tipo = 'sine') {
+  const o = r.c.createOscillator(), g = r.c.createGain();
+  o.type = tipo; o.frequency.setValueAtTime(f, t0);
+  unoEnv(g, t0, pico, ataque, dura);
+  o.connect(g); g.connect(dest); o.start(t0); o.stop(t0 + dura + 0.05);
+  return o;
+}
+let unoRuidoBuf = null;
+function unoRuido(r, dest, t0, dura, pico, filtro, f, q, f2) {
+  if (!unoRuidoBuf || unoRuidoBuf.sampleRate !== r.c.sampleRate) {
+    const n = r.c.sampleRate; unoRuidoBuf = r.c.createBuffer(1, n, n);
+    const d = unoRuidoBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const s = r.c.createBufferSource(); s.buffer = unoRuidoBuf;
+  const fl = r.c.createBiquadFilter(); fl.type = filtro; fl.Q.value = q;
+  fl.frequency.setValueAtTime(f, t0);
+  if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t0 + dura);
+  const g = r.c.createGain(); unoEnv(g, t0, pico, Math.min(0.01, dura / 3), dura);
+  s.connect(fl); fl.connect(g); g.connect(dest);
+  s.start(t0, Math.random() * 0.5); s.stop(t0 + dura + 0.02);
+}
+// marimba: fundamental redonda + o "tóc" do harmônico 4x que some rapidinho + batida da baqueta
+function unoMarimba(r, f, t, v = 0.5) {
+  const t0 = r.c.currentTime + t, out = unoVoz(r, t0, 0.8);
+  unoSeno(r, out, f, t0, v, 0.004, 0.7);
+  unoSeno(r, out, f * 3.93, t0, v * 0.22, 0.002, 0.09);
+  unoSeno(r, out, f * 9.2, t0, v * 0.05, 0.001, 0.03);
+  unoRuido(r, out, t0, 0.012, v * 0.12, 'lowpass', 2200, 0.7);
+}
+// sininho: parciais de sino, brilhante e limpo
+function unoSino(r, f, t, v = 0.3, dura = 1.3) {
+  const t0 = r.c.currentTime + t, out = unoVoz(r, t0, 1.1);
+  [[1, 1, 1], [2.0, 0.42, 0.75], [3.01, 0.22, 0.5], [4.2, 0.1, 0.32], [5.43, 0.05, 0.2]].forEach(([k, a, d]) => unoSeno(r, out, f * k, t0, v * a, 0.003, dura * d));
+}
+// carta batendo na mesa: "fffp" curto de papel + um toque grave abafado
+function unoCarta(r, t, v = 0.5) {
+  const t0 = r.c.currentTime + t, out = unoVoz(r, t0, 0.35);
+  unoRuido(r, out, t0, 0.05, v * 2.4, 'bandpass', 3200, 0.9, 1800);
+  unoRuido(r, out, t0 + 0.004, 0.035, v * 1.3, 'bandpass', 900, 1.2);
+  const o = r.c.createOscillator(), g = r.c.createGain();
+  o.frequency.setValueAtTime(170, t0); o.frequency.exponentialRampToValueAtTime(80, t0 + 0.06);
+  unoEnv(g, t0, v * 0.7, 0.002, 0.07); o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + 0.1);
+}
+// carta deslizando do monte
+function unoDeslize(r, t, v = 0.4) {
+  const t0 = r.c.currentTime + t, out = unoVoz(r, t0, 0.3);
+  unoRuido(r, out, t0, 0.16, v * 3.2, 'bandpass', 700, 0.8, 3400);
+}
+const NOTA = n => 440 * Math.pow(2, (n - 69) / 12);   // número MIDI -> Hz
+const UNO_SONS = {
+  carta(r) { unoCarta(r, 0); },
+  compra(r, n = 1) { for (let i = 0; i < Math.min(n, 4); i++) unoDeslize(r, i * 0.07, 0.4 - i * 0.04); },
+  vez(r) { unoMarimba(r, NOTA(79), 0, 0.42); unoMarimba(r, NOTA(84), 0.1, 0.38); },                 // sol, dó: "sua vez"
+  pula(r) { unoCarta(r, 0); unoMarimba(r, NOTA(64), 0.06, 0.45); unoMarimba(r, NOTA(60), 0.16, 0.4); },
+  inverte(r) { unoCarta(r, 0); [74, 79, 74].forEach((n, i) => unoMarimba(r, NOTA(n), 0.05 + i * 0.075, 0.33)); },
+  mais2(r) { unoCarta(r, 0); unoMarimba(r, NOTA(67), 0.06, 0.42); unoMarimba(r, NOTA(62), 0.15, 0.42); },
+  mais4(r) { unoCarta(r, 0); [72, 67, 64, 60].forEach((n, i) => unoMarimba(r, NOTA(n), 0.06 + i * 0.075, 0.42)); },
+  coringa(r, cor) {
+    unoCarta(r, 0);
+    const base = { r: 72, y: 76, g: 79, b: 74 }[cor] || 72;
+    [0, 4, 7].forEach((k, i) => unoSino(r, NOTA(base + k), 0.06 + i * 0.05, 0.16, 1.1));
+  },
+  uno(r) { [84, 88, 91].forEach((n, i) => unoSino(r, NOTA(n), i * 0.07, 0.22, 1.2)); unoSino(r, NOTA(96), 0.24, 0.12, 1.6); },
+  pego(r) { unoMarimba(r, NOTA(70), 0, 0.45); unoMarimba(r, NOTA(66), 0.12, 0.45); },
+  comeca(r) {
+    for (let i = 0; i < 7; i++) unoCarta(r, i * 0.07, 0.32);
+    unoSino(r, NOTA(84), 0.55, 0.18, 1.2); unoSino(r, NOTA(91), 0.62, 0.12, 1.4);
+  },
+  venci(r) {
+    [72, 76, 79, 84].forEach((n, i) => unoMarimba(r, NOTA(n), i * 0.11, 0.42));
+    [84, 88, 91, 96].forEach((n, i) => unoSino(r, NOTA(n), 0.48 + i * 0.03, 0.14, 2.2));
+  },
+  outroVenceu(r) { [79, 76, 72].forEach((n, i) => unoMarimba(r, NOTA(n), i * 0.12, 0.36)); unoSino(r, NOTA(84), 0.36, 0.1, 1.4); },
+  alerta(r) { unoSino(r, NOTA(93), 0, 0.14, 0.5); unoSino(r, NOTA(93), 0.12, 0.14, 0.6); },
+  entrou(r) { unoMarimba(r, NOTA(76), 0, 0.3); unoMarimba(r, NOTA(81), 0.07, 0.26); },
+};
+function unoTocar(nome, ...args) {
+  const r = unoSomSaida();
+  if (r && UNO_SONS[nome]) { try { UNO_SONS[nome](r, ...args); } catch {} }
+}
+// compara o estado anterior com o novo e toca o que aconteceu
+function unoSons(prev, s) {
+  if (!prev || prev.host !== s.host) return;     // entrou agora numa mesa: sem barulho de tudo de uma vez
+  const eu = myId(), mesaAberta = unoOpen;
+  const conta = st => new Map(st.players.map(p => [p.id, p.count]));
+  if (prev.phase === 'lobby' && s.phase === 'lobby') {
+    if (s.players.length > prev.players.length && mesaAberta) unoTocar('entrou');
+    return;
+  }
+  if (prev.phase !== 'play' && s.phase === 'play') { unoTocar('comeca'); return; }
+  if (s.phase === 'end' && prev.phase === 'play') { unoTocar(s.winner === eu ? 'venci' : 'outroVenceu'); return; }
+  if (s.phase !== 'play' || prev.phase !== 'play') return;
+  let tocou = false;
+  // carta jogada
+  if (s.top && (!prev.top || prev.top.id !== s.top.id)) {
+    const v = s.top.v;
+    if (v === 'skip') unoTocar('pula');
+    else if (v === 'rev') unoTocar('inverte');
+    else if (v === '+2') unoTocar('mais2');
+    else if (v === '+4') unoTocar('mais4');
+    else if (v === 'wild') unoTocar('coringa', s.color);
+    else if (mesaAberta) unoTocar('carta');
+    tocou = true;
+  }
+  // compras (as do +2/+4 já vêm junto do som da carta)
+  if (mesaAberta) {
+    const antes = conta(prev);
+    let comprou = 0;
+    for (const p of s.players) { const a = antes.get(p.id); if (a !== undefined && p.count > a) comprou = Math.max(comprou, p.count - a); }
+    if (comprou) setTimeout(() => unoTocar('compra', comprou), tocou ? 220 : 0);
+  }
+  // alguém ficou com 1 carta: começa a disputa
+  if (s.alvo && s.alvo !== prev.alvo) setTimeout(() => unoTocar('alerta'), tocou ? 200 : 0);
+  // alguém gritou UNO!
+  const gritou = s.players.some(p => p.called && p.count === 1 && !(prev.players.find(q => q.id === p.id) || {}).called);
+  if (gritou) setTimeout(() => unoTocar('uno'), 120);
+  // pegaram alguém que esqueceu de gritar (voltou de 1 para 3 cartas sem ser a vez dele)
+  const pego = s.players.some(p => { const a = prev.players.find(q => q.id === p.id); return a && a.count === 1 && p.count === 3 && prev.turn !== p.id; });
+  if (pego) setTimeout(() => unoTocar('pego'), 160);
+  // chegou a sua vez
+  if (s.turn === eu && prev.turn !== eu) setTimeout(() => unoTocar('vez'), tocou ? 380 : 120);
+}
+function unoSomAlternar() {
+  unoSomOn = !unoSomOn;
+  try { localStorage.setItem('telinha:unosom', unoSomOn ? '1' : '0'); } catch {}
+  if (unoSomOn) unoTocar('vez');
+  unoRender();
+}
+
 function unoApplyState(s) {
   const prev = unoView;
   if (!prev || prev.host !== s.host) {
@@ -6480,7 +6745,9 @@ function unoApplyState(s) {
     if (s.players.some(p => p.id === myId())) unoOpen = true; // quem está na mesa já vê o jogo
   }
   if (s.phase === 'end' && s.winner && (!prev || prev.phase !== 'end')) sys('🏆 ' + unoPlayerName(s, s.winner) + ' venceu a partida de CroingUNO!');
+  try { unoSons(prev, s); } catch {}
   unoView = s;
+  unoFundoAplicar();
   if (!s.players.some(p => p.id === myId())) unoHand = [];
   if (unoPicking && !unoHand.some(c => c.id === unoPicking)) unoPicking = null;
   unoRender();
@@ -6508,10 +6775,19 @@ function onUnoMsg(from, d) {
     if (!unoView || unoView.host !== from || !Array.isArray(d.cards)) return;
     unoHand = d.cards.slice(0, 300).map(unoCleanCard).filter(Boolean);
     unoRender();
+  } else if (op === 'fundo') {
+    // só o dono da mesa troca o ambiente
+    if (!unoView || unoView.host !== from) return;
+    const img = d.img === '' ? '' : unoFundoValido(d.img) ? d.img : null;
+    if (img === null) return;
+    unoFundo = img; unoFundoDe = from;
+    unoFundoAplicar();
+    unoRender();
   } else if (op === 'closed') {
     if (!unoView || unoView.host !== from) return;
     unoView = null; unoHand = []; unoPicking = null;
     sys('🃏 A mesa de CroingUNO foi fechada.');
+    unoFundoAplicar();
     unoRender();
   }
 }
@@ -6521,6 +6797,7 @@ function unoPeerJoined(entry) {
   // quem caiu e voltou com a mesma conexão recebe as próprias cartas de novo
   const cards = unoHost.hands.get(entry.id);
   if (cards && unoHost.players.includes(entry.id)) entry.conn.send({ t: 'uno', op: 'hand', cards });
+  if (unoHost.fundo) unoFundoEnviar(entry);
 }
 function unoPeerLeft(id, name) {
   if (unoHost && unoHost.players.includes(id)) { unoRemove(id, name); unoPublish(); }
@@ -6533,6 +6810,8 @@ function unoPeerLeft(id, name) {
 function unoReset() {
   unoHost = null; unoView = null; unoHand = []; unoPicking = null; unoOpen = false;
   unoSnap = null; unoUnder = null; unoArriving = -1;
+  unoFundo = ''; unoFundoDe = '';
+  unoFundoAplicar();
   unoRender();
 }
 
@@ -6730,6 +7009,23 @@ function unoRender() {
     : Object.assign(ubtn('Fechar mesa', 'ghost', () => unoSend({ op: 'close' })), { title: 'Fecha a mesa para todo mundo' }));
   else if (v && mine && v.phase === 'play') bacts.append(unoArmBtn('leave', 'Sair da partida', 'Sair mesmo?', 'ghost', () => unoSend({ op: 'leave' })));
   else if (v && mine && v.phase === 'lobby') bacts.append(ubtn('Sair da mesa', 'ghost', () => unoSend({ op: 'leave' })));
+  if (v && iHost && unoHost) {
+    const amb = ubtn(unoHost.fundo ? '🖼️ Trocar ambiente' : '🖼️ Ambiente', 'ghost', unoFundoEscolher);
+    amb.dataset.k = 'ambiente';
+    amb.title = 'Escolha uma imagem para o fundo da mesa. Todo mundo vê.';
+    bacts.prepend(amb);
+    if (unoHost.fundo) {
+      const sem = ubtn('Sem ambiente', 'ghost', () => unoFundoDefinir(''));
+      sem.dataset.k = 'sem-ambiente';
+      amb.after(sem);
+    }
+  }
+  const som = ubtn(unoSomOn ? '🔊' : '🔇', 'ghost uno-som', unoSomAlternar);
+  som.dataset.k = 'som';
+  som.title = unoSomOn ? 'Desligar os sons do jogo' : 'Ligar os sons do jogo';
+  som.setAttribute('aria-label', som.title);
+  som.setAttribute('aria-pressed', String(unoSomOn));
+  bacts.append(som);
   const back = ubtn('', 'uno-back', () => unoSetOpen(false));
   back.dataset.k = 'back';
   back.title = 'Voltar para a sala (Esc). O jogo continua.';
@@ -6853,6 +7149,7 @@ function unoRender() {
     if (playing) {
       av.append(unoEl('span', 'ucount', String(p.count)));
       if (p.count === 1) av.append(unoEl('span', 'uuno' + (p.called ? '' : ' warn'), p.called ? 'UNO!' : '1 carta!'));
+      if (v.phase === 'play' && v.alvo === p.id) el.classList.add('alvo');
     }
     const sub = !playing ? (p.id === v.host ? 'dono da mesa' : 'na mesa')
       : p.count + (p.count === 1 ? ' carta' : ' cartas');
@@ -6865,12 +7162,6 @@ function unoRender() {
       for (let k = 0; k < m; k++) { const i = unoEl('i'); i.style.setProperty('--r', ((k - (m - 1) / 2) * 9).toFixed(1) + 'deg'); fan.append(i); }
       fan.setAttribute('aria-hidden', 'true');
       el.append(fan);
-    }
-    if (v.phase === 'play' && mine && !isMe && p.count === 1 && !p.called) {
-      const c = ubtn('Pegar!', 'catch', () => unoSend({ op: 'catch', target: p.id }));
-      c.dataset.k = 'catch:' + p.id;
-      c.title = p.name + ' ficou com 1 carta e não gritou UNO: clique para fazer comprar 2';
-      el.append(c);
     }
     el.setAttribute('aria-label', (isMe ? 'Você' : p.name) + (playing ? ', ' + sub : '') + (turnNow ? ', é a vez' : ''));
     seatEls.set(p.id, el);
@@ -6901,10 +7192,15 @@ function unoRender() {
       const shout = unoEl('button', 'ushout', 'UNO!');
       shout.type = 'button';
       shout.dataset.k = 'shout';
-      const canShout = n <= 2 && !mine.called;
+      const alvo = v.phase === 'play' ? v.alvo : '';
+      const canShout = !!alvo && v.players.some(p => p.id === alvo && p.count === 1);
       shout.disabled = !canShout;
-      shout.title = mine.called ? 'Você já gritou UNO!' : canShout ? 'Grite antes de ficar com 1 carta, senão podem te pegar!' : 'Dá para gritar quando você tiver 2 cartas ou menos';
-      shout.addEventListener('click', () => unoSend({ op: 'uno' }));
+      if (canShout) shout.classList.add('vale');
+      shout.title = !canShout ? 'Acende quando alguém ficar com 1 carta. Quem gritar primeiro ganha a disputa.'
+        : alvo === myId() ? 'Você ficou com 1 carta: grite antes que alguém grite por você!'
+        : unoPlayerName(v, alvo) + ' ficou com 1 carta: grite antes dele(a) e ele(a) compra 2!';
+      shout.setAttribute('aria-label', 'UNO! ' + shout.title);
+      shout.addEventListener('click', () => { shout.disabled = true; unoSend({ op: 'uno' }); });
       row.append(shout);
 
       handEl = unoEl('div', 'uhand' + (myTurn ? ' myturn' : ''));
