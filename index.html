@@ -3198,6 +3198,11 @@ function watchLink(txt) {
   }
   if (id && /^[\w-]{6,20}$/.test(id)) return { modo: 'yt', url: u.href, id };
   if (/\.(mp4|webm|m4v)$/i.test(u.pathname)) return { modo: 'arquivo', url: u.href };
+  // Tokyvideo: a página normal não deixa abrir dentro de outro site, mas o player "embed" deixa
+  if (host === 'tokyvideo.com') {
+    const m = u.pathname.match(/^(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/(?:video|embed)\/([\w-]+)/i);
+    if (m) return { modo: 'site', url: 'https://www.tokyvideo.com/embed/' + m[1], link: 'https://www.tokyvideo.com/video/' + m[1], toky: true };
+  }
   return { modo: 'site', url: u.href };
 }
 
@@ -3217,7 +3222,7 @@ function watchAbrir(info, quem, avisar) {
   watch = Object.assign({}, info, { quem });
   const area = $('watch-player');
   area.replaceChildren();
-  $('watch-tab').href = info.url;
+  $('watch-tab').href = info.link || info.url;
   if (info.modo === 'yt') {
     const div = document.createElement('div');
     div.id = 'watch-yt';
@@ -3244,7 +3249,7 @@ function watchAbrir(info, quem, avisar) {
     // o site roda isolado: sem abrir pop-ups de propaganda e sem conseguir mudar a página da Telinha
     f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-forms');
     area.append(f);
-    $('watch-modo').textContent = 'Modo manual · cada um aperta o play no próprio player';
+    $('watch-modo').textContent = (info.toky ? 'Tokyvideo · ' : '') + 'Modo manual · cada um aperta o play no próprio player';
     $('watch-dica').textContent = 'Use "3, 2, 1 e play" para todos começarem juntos. Se o vídeo não aparecer aqui, o site bloqueia: clique em "Abrir numa aba" e usem a contagem do mesmo jeito.';
     $('watch-manual').hidden = false;
   }
