@@ -16073,7 +16073,7 @@ function tomasPainelSec() {
     inp.value = '';
     if (!v) {
       if (tomasChave()) { tomasGravar(TOMAS_IA, ''); toast('Chave da IA apagada deste PC.'); }
-    } else if (!/^[\w-]{20,200}$/.test(v)) { toast('Essa chave não parece certa.'); return; }
+    } else if (!/^[\w.-]{20,300}$/.test(v)) { toast('Essa chave não parece certa.'); return; }
     else { tomasGravar(TOMAS_IA, v); tomasIAPausa = 0; tomasModeloI = 0; toast('🤖 Chave salva só neste PC. O Tomás agora usa IA.'); }
     tomasPainelAtualizar();
   });
