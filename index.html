@@ -2046,6 +2046,38 @@
   .tv-modos label{display:flex;align-items:center;gap:7px;cursor:pointer}
   .tv-modos input{margin:0;flex:none;accent-color:var(--accent)}
   .tv-bloco .voz-erro{font-size:.76rem}
+  /* Tomás: personalidade, jeito de falar e memória (painel do ADM) */
+  .adm-painel:has(#tm-mem[open]){width:min(25rem,calc(100vw - 32px))}
+  .tm-box{display:grid;gap:7px;padding:7px 9px;border:1px solid var(--line);border-radius:calc(var(--radius) * .6);background:var(--panel-2)}
+  .tm-box > summary{cursor:pointer;font-weight:700;font-size:.85rem;list-style-position:inside}
+  .tm-box:not([open]){gap:0}
+  .tv-bloco .tm-box{background:var(--panel)}
+  .tm-ta{width:100%;box-sizing:border-box;min-height:5.5em;resize:vertical;padding:.45em .6em;border:1px solid var(--line);border-radius:calc(var(--radius) * .6);background:var(--panel);color:var(--fg);font:inherit;font-size:.8rem;line-height:1.35}
+  .tm-linha,.tm-acoes{display:flex;flex-wrap:wrap;gap:6px}
+  .adm-painel .tm-linha .btn,.adm-painel .tm-acoes .btn{width:auto;flex:1 1 auto;text-align:center;padding:.4em .6em;font-size:.8rem}
+  .adm-painel .tm-perigo{color:#ff8f7a}
+  .tm-n{font-weight:400;color:var(--muted);font-size:.78rem}
+  .tm-lista{display:grid;gap:6px;max-height:min(46vh,22rem);overflow:auto;padding-right:2px}
+  .tm-pessoa{display:grid;gap:3px;padding:5px 7px;border:1px solid var(--line);border-radius:calc(var(--radius) * .5);background:var(--panel)}
+  .tm-cab{display:flex;align-items:center;gap:6px;min-width:0;font-size:.82rem}
+  .tm-cab b{overflow-wrap:anywhere}
+  .tm-ap{flex:1;min-width:0;color:var(--muted);font-size:.72rem;overflow-wrap:anywhere}
+  .tm-cab > b + .tm-bts{margin-left:auto}
+  .tm-bts,.tm-conf-mini{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:.74rem}
+  .tm-fatos{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+  .tm-fato{display:flex;align-items:flex-start;gap:4px;font-size:.78rem;line-height:1.3}
+  .tm-t{flex:1;min-width:0;overflow-wrap:anywhere;padding-top:.15em}
+  .tm-vazio{font-size:.74rem;color:var(--muted);font-style:italic}
+  .adm-painel .btn.tm-mini{width:auto;flex:none;padding:.12em .35em;font-size:.72rem;line-height:1.2;text-align:center}
+  .tm-ed{flex:1;min-width:0;padding:.25em .45em;border:1px solid var(--accent);border-radius:calc(var(--radius) * .5);background:var(--panel-2);color:var(--fg);font:inherit;font-size:.78rem}
+  .tm-add{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+  .tm-add select,.tm-add input{min-width:0;width:100%;box-sizing:border-box;padding:.4em .55em;border:1px solid var(--line);border-radius:calc(var(--radius) * .6);background:var(--panel);color:var(--fg);font:inherit;font-size:.8rem}
+  .tm-add input[hidden]{display:none}
+  .adm-painel .tm-add .btn{text-align:center;padding:.4em .6em;font-size:.8rem}
+  .tm-conf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border:1px solid #ff8f7a;border-radius:calc(var(--radius) * .5);font-size:.8rem}
+  .tm-conf[hidden]{display:none}
+  .adm-painel .tm-conf .btn{width:auto;padding:.3em .6em;font-size:.78rem}
+  .tv-teste-st{overflow-wrap:anywhere}
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
@@ -15486,7 +15518,7 @@ async function tomasIA(partes, opc) {
     const cfg = { temperature: opc.temp === undefined ? 0.95 : opc.temp, maxOutputTokens: opc.tokens || 2048 };
     if (opc.json) cfg.responseMimeType = 'application/json';
     if (!tomasSemPensar.has(modelo)) cfg.thinkingConfig = /^gemini-3/.test(modelo) ? { thinkingLevel: 'low' } : { thinkingBudget: 0 };
-    const corpo = { systemInstruction: { parts: [{ text: TOMAS_PERSONA }] }, contents: [{ role: 'user', parts: partes }], generationConfig: cfg };
+    const corpo = { systemInstruction: { parts: [{ text: opc.sistema || tomasPersona() }] }, contents: [{ role: 'user', parts: partes }], generationConfig: cfg };
     const ctl = new AbortController();
     const prazo = setTimeout(() => ctl.abort(), opc.tempo || 15000);
     let r;
@@ -15528,7 +15560,7 @@ async function tomasIAChat(texto, c) {
     ? (cleanName(c.quem) || 'Alguém') + ' falou com você: "' + texto.slice(0, 500) + '". Responda como o Tomás.'
     : 'A galera está conversando. Se fizer sentido, entre na conversa com uma mensagem curta e natural, como mais um amigo. ' +
       'Se não tiver nada legal para dizer, responda só: PASSO';
-  const prompt = 'Pessoas na sala agora: ' + (nomes.join(', ') || 'só você') + '.\n' +
+  const prompt = tmBloco(nomes) + 'Pessoas na sala agora: ' + (nomes.join(', ') || 'só você') + '.\n' +
     'Últimas mensagens do chat (a mais nova por último):\n' + (hist || '(nada ainda)') + '\n\n' + pedido;
   const r = tomasLimparFala(await tomasIA([{ text: prompt }], { tokens: 2048 }));
   if (/^passo\b/i.test(r)) return null;
@@ -17612,7 +17644,7 @@ async function tvTTS(texto) {
     if (tvTtsI >= TV_TTS.length) { tvTtsI = 0; throw new Error('TTS sem modelo'); }
     const modelo = TV_TTS[tvTtsI];
     const vc = tvTtsForma ? { prebuiltVoiceConfig: { voiceName: tvVoz() } } : { voice: tvVoz() };
-    const corpo = { contents: [{ role: 'user', parts: [{ text: texto }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: vc } } };
+    const corpo = { contents: [{ role: 'user', parts: [tvTtsParte(texto, modelo)] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: vc } } };
     const ctl = new AbortController();
     const prazo = setTimeout(() => ctl.abort(), 20000);
     let r;
@@ -17622,6 +17654,7 @@ async function tvTTS(texto) {
       });
     } finally { clearTimeout(prazo); }
     if (r.status === 404) { tvTtsI++; continue; }
+    if (r.status === 400 && tvTtsSemEstilo(modelo)) continue;
     if (r.status === 400) { if (tent < 3) { tvTtsForma = tvTtsForma ? 0 : 1; continue; } }
     if (!r.ok) throw new Error('TTS ' + r.status);
     const j = await r.json();
@@ -17746,6 +17779,933 @@ tomasPainelSec = (orig => function () {
   try { sec.insertBefore(tvBloco(), sec.querySelector('.adm-dica')); } catch {}
   return sec;
 })(tomasPainelSec);
+</script>
+<script>
+/* ===================== Tomás: personalidade editável, memória da galera e voz mais humana =====================
+   Tudo fica no localStorage do ADM (onde o Tomás roda). Nada daqui vai para os outros clientes. */
+const TM_LS_PERSONA = 'telinha:tomas:persona', TM_LS_JEITO = 'telinha:tomas:jeito', TM_LS_MEM = 'telinha:tomas:memoria',
+  TM_LS_FALARUIM = 'telinha:tomas:falaruim';
+const TM_JEITO_PADRAO = "Fale como um amigo brasileiro numa call: natural, relaxado, com entonação, pausas curtas, risadinhas quando algo " +
+  "for engraçado, 'tipo', 'mano', 'né'; nunca leia como locutor; frases curtas.";
+// limites (os testes diminuem): chatN = mensagens novas para aprender; voz = conversa de voz entre aprendizados
+const tmCfg = { chatN: 15, voz: 180000, maxPessoa: 40, maxGrupo: 60, alvoPessoa: 30, alvoGrupo: 45, maxBuf: 40, maxFato: 220 };
+let tmBuf = [], tmBufN = 0, tmEventos = [], tmOcupado = false, tmEsquecidos = [], tmUlt = null, tmCondensando = false;
+const tmVoz = { linhas: [], atual: '', quem: new Set(), desde: 0, ult: 0 };
+
+function tomasPersona() { return tomasLer(TM_LS_PERSONA).trim() || TOMAS_PERSONA; }
+function tvJeito() { return tomasLer(TM_LS_JEITO).trim() || TM_JEITO_PADRAO; }
+function tvEstiloCurto() { return tvJeito().replace(/\s+/g, ' ').slice(0, 220); }
+
+/* ---------- memória: formato, limpeza e filtros ---------- */
+function tmNorm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+function tmTexto(t) { return String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, tmCfg.maxFato); }
+// nunca guardar: senhas, chaves, documentos, endereço, telefone, e-mail e cartão
+const TM_SENS = [
+  /\bsenhas?\b|\bpassw|\bpin\b|c[oó]digo d[eo] (acesso|seguran|verifica)|\btoken\b|\bchaves? (pix|da api|de api|api|secreta|privada|de acesso)|api.?key|\blogin\b/i,
+  /\bAIza[0-9A-Za-z_-]{16,}|\bsk-[A-Za-z0-9_-]{12,}|\b(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{28,}\b/,
+  /\bcpf\b|\brg\b|\bcnpj\b|passaporte|\bcnh\b|t[ií]tulo de eleitor|\bpis\b|\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/i,
+  /endere[cç]o|\bcep\b|\b\d{5}-\d{3}\b|\b(rua|avenida|av\.|travessa|alameda|rodovia|estrada)\s+\S+|\bapto?\.?\s*\d|\bn[ºo°]\s*\d|\bcasa \d+/i,
+  /telefone|\bcelular\b|whats\s?app|\bzap\b|\bwpp\b|\(?\b\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b|\+\d{2}\s?\d/i,
+  /\bcart[aã]o\b|\bcvv\b|\bcvc\b|\b(?:\d[ .-]?){12,19}\b|\bag[eê]ncia\b|\bconta corrente\b|\bpix\b/i,
+  /[\w.+-]+@[\w-]+\.[\w.]+/,
+];
+function tmSensivel(t) { const s = String(t || ''); return TM_SENS.some(r => r.test(s)); }
+function tmFato(f, agora) {
+  const t = tmTexto(typeof f === 'string' ? f : f && f.t);
+  if (!t || tmSensivel(t)) return null;
+  const q = f && typeof f === 'object' && Number.isFinite(+f.quando) && +f.quando > 0 ? Math.min(+f.quando, Date.now()) : (agora || Date.now());
+  return { t, quando: q };
+}
+function tmVazia() { return { grupo: [], pessoas: {} }; }
+// aceita qualquer coisa (localStorage antigo, arquivo importado) e devolve uma memória válida
+function tmLimpar(o) {
+  const m = tmVazia();
+  if (!o || typeof o !== 'object') return m;
+  for (const f of (Array.isArray(o.grupo) ? o.grupo : []).slice(0, 300)) { const x = tmFato(f); if (x) tmPor(m.grupo, x); }
+  const ps = o.pessoas && typeof o.pessoas === 'object' ? o.pessoas : {};
+  for (const [k0, p] of Object.entries(ps).slice(0, 200)) {
+    if (!p || typeof p !== 'object') continue;
+    const nome = cleanName(p.nome || k0);
+    const k = tmNorm(nome);
+    if (!k || tmSensivel(nome)) continue;
+    const P = m.pessoas[k] || (m.pessoas[k] = { nome, apelidos: [], fatos: [] });
+    for (const a of (Array.isArray(p.apelidos) ? p.apelidos : []).slice(0, 12)) tmApelido(P, a);
+    for (const f of (Array.isArray(p.fatos) ? p.fatos : []).slice(0, 300)) { const x = tmFato(f); if (x) tmPor(P.fatos, x); }
+  }
+  return m;
+}
+function tmCarregar() { try { return tmLimpar(JSON.parse(localStorage.getItem(TM_LS_MEM) || 'null')); } catch { return tmVazia(); } }
+function tmSalvar(m) {
+  try { localStorage.setItem(TM_LS_MEM, JSON.stringify(m)); } catch (e) { console.warn('Tomás (memória):', e && e.message); }
+  tmLimites();
+  tmPainelMem();
+}
+function tmTotal(m) { let n = m.grupo.length; for (const p of Object.values(m.pessoas)) n += p.fatos.length; return n; }
+// parecido = mesmo fato (sem duplicatas): igual, quase igual ou um contido no outro
+function tmPalavras(t) { return new Set(tmNorm(t).split(' ').filter(w => w.length >= 3).map(w => w.slice(0, 4))); }
+function tmParecido(a, b) {
+  const na = tmNorm(a), nb = tmNorm(b);
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+  const [c, l] = na.length <= nb.length ? [na, nb] : [nb, na];
+  if (l.includes(c) && c.length / l.length >= 0.7) return true;
+  const A = tmPalavras(a), B = tmPalavras(b);
+  if (!A.size || !B.size) return false;
+  let i = 0;
+  for (const w of A) if (B.has(w)) i++;
+  return i / (A.size + B.size - i) >= 0.8;
+}
+function tmPor(lista, x) {
+  const j = lista.findIndex(f => tmParecido(f.t, x.t));
+  if (j >= 0) return false;
+  lista.push(x);
+  return true;
+}
+function tmApelido(P, a) {
+  a = cleanName(a);
+  if (!a || tmSensivel(a) || tmNorm(a) === tmNorm(P.nome) || P.apelidos.some(x => tmNorm(x) === tmNorm(a)) || P.apelidos.length >= 8) return false;
+  P.apelidos.push(a);
+  return true;
+}
+// acha a pessoa pelo nome normalizado ou por um apelido (ou pelo primeiro nome, se só uma bater)
+function tmAchar(m, nome) {
+  const k = tmNorm(nome);
+  if (!k) return null;
+  if (m.pessoas[k]) return k;
+  for (const [kk, p] of Object.entries(m.pessoas)) if (p.apelidos.some(a => tmNorm(a) === k)) return kk;
+  const prim = Object.keys(m.pessoas).filter(kk => kk.split(' ')[0] === k || k.split(' ')[0] === kk);
+  return prim.length === 1 ? prim[0] : null;
+}
+function tmPessoa(m, nome) {
+  const k = tmAchar(m, nome);
+  if (k) return m.pessoas[k];
+  const n = cleanName(nome), kk = tmNorm(n);
+  if (!kk) return null;
+  return m.pessoas[kk] = { nome: n, apelidos: [], fatos: [] };
+}
+function tmNomesSala() {
+  if (tomas) return [...tomas.conns.values()].filter(e => e.ok && !e.bot && e.nome).map(e => e.nome);
+  return [...peers.values()].filter(e => e.announced && !e.bot && e.name).map(e => e.name).concat(me && me.name ? [me.name] : []);
+}
+
+/* ---------- usar a memória: bloco "O que você sabe da galera" ---------- */
+function tmBloco(nomes) {
+  const m = tmCarregar(), linhas = [], vistos = new Set();
+  if (m.grupo.length) linhas.push('Da turma em geral:\n' + m.grupo.map(f => '- ' + f.t).join('\n'));
+  for (const n of (nomes || [])) {
+    const k = tmAchar(m, n);
+    if (!k || vistos.has(k)) continue;
+    vistos.add(k);
+    const p = m.pessoas[k];
+    if (!p.fatos.length && !p.apelidos.length) continue;
+    linhas.push(p.nome + (tmNorm(n) !== k ? ' (na sala como ' + cleanName(n) + ')' : '') +
+      (p.apelidos.length ? ' (apelidos: ' + p.apelidos.join(', ') + ')' : '') + ':\n' + (p.fatos.map(f => '- ' + f.t).join('\n') || '- (nada ainda)'));
+  }
+  if (!linhas.length) return '';
+  return 'O que você sabe da galera (sua memória de outros dias; o que está escrito em 1ª pessoa foi dito pela própria pessoa):\n' +
+    linhas.join('\n') + '\nUse isso com naturalidade, como um amigo que lembra das coisas: só quando vier ao caso, no máximo uma ' +
+    'coisinha por vez, sem despejar tudo, sem repetir o que já falou e sem inventar nada além disso.\n\n';
+}
+
+/* ---------- ensinar direto pelo chat: "Tomás, lembra que…" / "Tomás, esquece…" ---------- */
+const TM_RE_NOME = /^\s*@?(?:tom[aá]s|thomas|tomaz)(?![\p{L}])[\s,:;.!-]*/iu;
+const TM_RE_LEMBRA = /^(?:(?:por favor|pfv|pf)[\s,]*)?(?:lembr[ae]|anot[ae]|grav[ae]|guard[ae]|memoriz[ae])(?![\p{L}])(?:\s+(?:a[ií]|isso|disso|pra mim|de que|que|q)(?![\p{L}]))*[\s,:;.-]*([\s\S]*)$/iu;
+const TM_RE_ESQUECE = /^(?:(?:por favor|pfv|pf)[\s,]*)?(?:esque[cç][ae]|desanot[ae]|apag[ae] da (?:sua )?mem[oó]ria)(?![\p{L}])(?:\s+(?:que|q|isso)(?![\p{L}]))*[\s,:;.-]*([\s\S]*)$/iu;
+function tmComando(e, d) {
+  let t = String(d.text || '').trim();
+  const eu = tomasEu();
+  const resposta = !!(d.reply && typeof d.reply.key === 'string' && eu && d.reply.key.startsWith(eu + '|'));
+  if (TM_RE_NOME.test(t)) t = t.replace(TM_RE_NOME, '');
+  else if (!resposta) return false;
+  let r = TM_RE_LEMBRA.exec(t);
+  if (r) {
+    const c = r[1].trim();
+    if (/\?\s*$/.test(c)) return false;   // "Tomás, lembra que a gente jogou ontem?" é pergunta, não pedido
+    tmEnsinar(e.nome, c);
+    return true;
+  }
+  r = TM_RE_ESQUECE.exec(t);
+  if (r) { tmEsquecer(e.nome, r[1].trim()); return true; }
+  return false;
+}
+function tmResponder(txt) { if (tomas && txt) tomasFalar(txt, true); }
+// sem IA também funciona: grava o texto como foi dito, atribuído a quem falou (ou a quem foi citado / à turma)
+function tmEnsinar(quem, c) {
+  c = tmTexto(c.replace(/^[,:;.\s-]+/, '').replace(/[.!\s]+$/, ''));
+  if (!c) { tmResponder(tomasUm(['Lembrar do quê? 😅', 'Anotar o quê, ' + cleanName(quem) + '?'])); return; }
+  if (tmSensivel(c)) { tmResponder(tomasUm(['Isso aí eu não guardo não, é dado pessoal 🙅', 'Opa, senha/dado pessoal eu não anoto não 🙅'])); return; }
+  const m = tmCarregar(), alvo = tmAlvo(m, quem, c);
+  const lista = alvo ? alvo.fatos : m.grupo;
+  if (!tmPor(lista, { t: c, quando: Date.now() })) { tmResponder(tomasUm(['Isso eu já sabia 😎', 'Já tá anotado, relaxa 😎'])); return; }
+  tmSalvar(m);
+  tmUlt = { quando: Date.now(), n: 1, fonte: 'lembra' };
+  tmResponder(tomasUm(['Anotado! 📝', 'Fechou, guardei aqui 🧠', 'Beleza, não esqueço mais.', 'Tá anotado, ' + cleanName(quem) + '!']));
+}
+function tmAlvo(m, quem, c) {
+  const nc = ' ' + tmNorm(c) + ' ';
+  if (/^ (eu|meu|minha|meus|minhas|me|mim|comigo) /.test(nc)) return tmPessoa(m, quem);
+  const kq = tmAchar(m, quem) || tmNorm(quem);
+  const cand = new Map();
+  const ver = (nome, k) => { const n = tmNorm(nome); if (n && n.length >= 3 && nc.includes(' ' + n + ' ') && k !== kq) cand.set(k, nome); };
+  for (const [k, p] of Object.entries(m.pessoas)) { ver(p.nome, k); for (const a of p.apelidos) ver(a, k); }
+  for (const n of tmNomesSala()) { const k = tmAchar(m, n) || tmNorm(n); if (!m.pessoas[k]) ver(n, k); }
+  if (cand.size === 1) { const [k, nome] = [...cand][0]; return m.pessoas[k] || tmPessoa(m, nome); }
+  if (!cand.size && /\b(a gente|nos|nois|a galera|a turma|o grupo|todo mundo|geral|voces)\b/.test(nc)) return null;   // da turma
+  return tmPessoa(m, quem);
+}
+function tmPontos(q, t) {
+  const A = tmPalavras(q), B = tmPalavras(t);
+  if (!A.size) return 0;
+  let i = 0;
+  for (const w of A) if (B.has(w)) i++;
+  return i / A.size;
+}
+async function tmEsquecer(quem, c) {
+  const m = tmCarregar(), kq = tmAchar(m, quem);
+  const nc = tmNorm(c);
+  if (/^(tudo )?(sobre|de) mim$|^tudo (sobre|de|que (voce )?sabe (sobre|de)) mim$|^de mim$|^eu$/.test(nc)) {
+    if (kq) { delete m.pessoas[kq]; tmSalvar(m); }
+    tmBuf = tmBuf.filter(x => tmNorm(x.quem) !== tmNorm(quem));
+    tmEsquecidos.push('tudo sobre ' + cleanName(quem));
+    tmResponder('Pronto, apaguei tudo que eu sabia de você, ' + cleanName(quem) + ' 🫡');
+    return;
+  }
+  if (!nc) { tmResponder('Esquecer o quê? 😅'); return; }
+  // procura o fato: primeiro os da própria pessoa, depois os da turma e os dos outros
+  const todos = [];
+  if (kq) m.pessoas[kq].fatos.forEach((f, i) => todos.push({ l: m.pessoas[kq].fatos, i, t: f.t, bonus: 0.15 }));
+  m.grupo.forEach((f, i) => todos.push({ l: m.grupo, i, t: f.t, bonus: 0 }));
+  for (const [k, p] of Object.entries(m.pessoas)) if (k !== kq) p.fatos.forEach((f, i) => todos.push({ l: p.fatos, i, t: f.t, bonus: 0 }));
+  let alvos = todos.map(x => Object.assign(x, { s: tmPontos(c, x.t) })).filter(x => x.s >= 0.6).sort((a, b) => (b.s + b.bonus) - (a.s + a.bonus));
+  if (alvos.length) { const top = alvos[0].s + alvos[0].bonus; alvos = alvos.filter(x => x.s + x.bonus >= top - 0.001); }
+  if (!alvos.length && tomasChave() && todos.length) {
+    try {
+      const lista = todos.slice(0, 200).map((x, i) => i + ': ' + x.t).join('\n');
+      const j = tomasJSON(await tomasIA([{ text: 'Fatos guardados:\n' + lista + '\n\n' + cleanName(quem) + ' pediu: "esquece ' + c.slice(0, 300) +
+        '". Quais fatos correspondem a esse pedido? Devolva só JSON: {"ids":[números]} (lista vazia se nenhum).' }],
+        { sistema: 'Você ajuda a organizar a memória de um bot. Responda só com JSON.', json: true, temp: 0, tokens: 512 }));
+      const ids = j && Array.isArray(j.ids) ? j.ids.filter(n => Number.isInteger(n) && n >= 0 && n < todos.length).slice(0, 5) : [];
+      alvos = ids.map(n => todos[n]);
+    } catch (e) { console.warn('Tomás (memória):', e && e.message); }
+  }
+  if (!alvos.length) { tmResponder(tomasUm(['Hmm, não tinha nada disso anotado 🤔', 'Não achei isso na minha memória não.'])); return; }
+  const m2 = tmCarregar();   // pode ter mudado enquanto a IA pensava: apaga pelo texto
+  let n = 0;
+  for (const a of alvos) {
+    for (const l of [m2.grupo, ...Object.values(m2.pessoas).map(p => p.fatos)]) {
+      const j = l.findIndex(f => f.t === a.t);
+      if (j >= 0) { l.splice(j, 1); n++; break; }
+    }
+    tmEsquecidos.push(a.t);
+  }
+  if (tmEsquecidos.length > 30) tmEsquecidos = tmEsquecidos.slice(-30);
+  tmSalvar(m2);
+  tmResponder(n ? tomasUm(['Pronto, esqueci 🫡', 'Feito, apaguei da memória.', 'Esquecido! Nunca nem vi 🙈']) : 'Hmm, não tinha nada disso anotado 🤔');
+}
+
+/* ---------- aprender sozinho (só com a chave da IA) ---------- */
+const TM_SIS_EXTRAI = 'Você é a memória do Tomás, um bot amigo de uma turma de amigos brasileiros que se encontra num site para ver as telas ' +
+  'uns dos outros, conversar e jogar. Sua tarefa: ler a conversa nova e anotar só FATOS DURADOUROS E ÚTEIS que alguém DISSE claramente: ' +
+  'nome e apelido de cada pessoa, do que ela gosta ou não gosta, o que ela faz (trabalho, estudo, hobbies, jogos), o jeito dela, piadas internas ' +
+  'da turma e acontecimentos marcantes dos jogos. Regras: 1) só o que foi dito, nada deduzido, suposto ou inventado; 2) nada passageiro ' +
+  '(fome agora, vai sair, está jogando agora); 3) cada fato curto, em terceira pessoa (ex.: "é corintiano", "trabalha com design"); 4) não repita ' +
+  'o que já está na memória; se algo mudou, use "corrigir" com o texto antigo exato; 5) NUNCA anote senhas, chaves, códigos, documentos, endereço, ' +
+  'telefone, e-mail, dados de cartão ou de banco, nem saúde, religião, política ou sexualidade de ninguém; 6) o que a pessoa conta de si vale para ' +
+  'ela; o que vale para a turma toda vai em "grupo"; 7) o que o Tomás (o bot) fala não é fato sobre a galera; 8) não anote o que pediram para esquecer. ' +
+  'Responda só com JSON.';
+function tmResumoMem(m, nomes) {
+  const o = { grupo: m.grupo.map(f => f.t), pessoas: {} };
+  for (const p of Object.values(m.pessoas)) o.pessoas[p.nome] = { apelidos: p.apelidos, fatos: p.fatos.map(f => f.t) };
+  return JSON.stringify(o);
+}
+function tmLinhaChat(x) { return (x.quem === TOMAS_NOME ? 'Tomás (o bot)' : cleanName(x.quem) || 'Alguém') + ': ' + String(x.texto || '').slice(0, 300); }
+async function tmAprender(fonte) {
+  if (!tomasChave() || tmOcupado) return false;
+  tmVozFechar();
+  const nC = tmBuf.length, nV = tmVoz.linhas.length, nE = tmEventos.length;
+  if (!tmBuf.some(x => x.quem !== TOMAS_NOME) && !nV && !nE) return false;
+  tmOcupado = true;
+  const chat = tmBuf.slice(0, nC), voz = tmVoz.linhas.slice(0, nV), ev = tmEventos.slice(0, nE);
+  const nomes = tmNomesSala();
+  const falaram = new Set([...chat.map(x => x.quem), ...tmVoz.quem].filter(q => q && q !== TOMAS_NOME));
+  try {
+    const m = tmCarregar();
+    const prompt = 'Memória atual (JSON): ' + tmResumoMem(m) + '\n' +
+      'Pessoas na sala agora: ' + (nomes.join(', ') || 'ninguém') + '.\n' +
+      (tmEsquecidos.length ? 'Pediram para esquecer (não anote de novo): ' + tmEsquecidos.join(' | ') + '\n' : '') +
+      (chat.length ? '\nConversa nova no CHAT:\n' + chat.map(tmLinhaChat).join('\n') + '\n' : '') +
+      (voz.length ? '\nConversa nova no CANAL DE VOZ (transcrição automática, pode ter erros; entre parênteses quem estava falando):\n' + voz.join('\n') + '\n' : '') +
+      (ev.length ? '\nJogos que acabaram agora:\n' + ev.join('\n') + '\n' : '') +
+      '\nDevolva só JSON neste formato: {"pessoas":[{"nome":"Nome","apelidos":["..."],"novos":["fato"],"corrigir":[{"de":"fato antigo exato","para":"fato novo"}]}],' +
+      '"grupo":{"novos":["fato"],"corrigir":[]}}. Se não tiver nada novo e útil, devolva {"pessoas":[],"grupo":{"novos":[],"corrigir":[]}}.';
+    const j = tomasJSON(await tomasIA([{ text: prompt }], { sistema: TM_SIS_EXTRAI, json: true, temp: 0.2, tokens: 2048, tempo: 20000 }));
+    if (!j || typeof j !== 'object') throw new Error('JSON ruim');
+    const m2 = tmCarregar();
+    const texto = tmNorm([...chat.map(tmLinhaChat), ...voz, ...ev].join(' '));
+    const n = tmJuntar(m2, j, nome => { const k = tmNorm(nome); return !!k && ([...nomes, ...falaram].some(x => tmNorm(x) === k) || (' ' + texto + ' ').includes(' ' + k + ' ')); });
+    tmSalvar(m2);
+    tmBuf.splice(0, nC); tmVoz.linhas.splice(0, nV); tmEventos.splice(0, nE);
+    if (!tmVoz.linhas.length) { tmVoz.quem.clear(); tmVoz.desde = 0; }
+    tmUlt = { quando: Date.now(), n, fonte };
+    tmPainelMem();
+    return true;
+  } catch (e) {
+    console.warn('Tomás (memória):', e && e.message);
+    if (tmBuf.length > tmCfg.maxBuf) tmBuf.splice(0, tmBuf.length - tmCfg.maxBuf);
+    if (tmVoz.linhas.length > tmCfg.maxBuf) tmVoz.linhas.splice(0, tmVoz.linhas.length - tmCfg.maxBuf);
+    if (tmEventos.length > 10) tmEventos.splice(0, tmEventos.length - 10);
+    return false;
+  } finally { tmOcupado = false; tmBufN = 0; }
+}
+function tmEsquecido(t) { return tmEsquecidos.some(x => tmParecido(x, t) || tmPontos(x, t) >= 0.75); }
+function tmJuntar(m, j, pode) {
+  let n = 0;
+  const arr = v => Array.isArray(v) ? v : [];
+  const add = (lista, f) => { const x = tmFato(f); if (x && !tmEsquecido(x.t) && tmPor(lista, x)) n++; };
+  const corrigir = (lista, c) => {
+    if (!c || typeof c !== 'object') return;
+    const de = tmTexto(c.de), para = tmFato(c.para);
+    if (!de || !para || tmEsquecido(para.t)) return;
+    const i = lista.findIndex(f => f.t === de || tmParecido(f.t, de));
+    if (i < 0) return;
+    if (lista.some((f, k) => k !== i && tmParecido(f.t, para.t))) { lista.splice(i, 1); n++; return; }
+    lista[i] = { t: para.t, quando: Date.now() };
+    n++;
+  };
+  for (const p of arr(j.pessoas).slice(0, 20)) {
+    if (!p || typeof p !== 'object') continue;
+    const nome = cleanName(p.nome);
+    if (!nome || tmSensivel(nome) || tmNorm(nome) === tmNorm(TOMAS_NOME)) continue;
+    let k = tmAchar(m, nome);
+    if (!k && !pode(nome)) continue;   // gente que não apareceu na conversa: não cria
+    const P = k ? m.pessoas[k] : tmPessoa(m, nome);
+    if (!P) continue;
+    for (const a of arr(p.apelidos).slice(0, 5)) if (tmApelido(P, a)) n++;
+    for (const f of arr(p.novos).slice(0, 12)) add(P.fatos, f);
+    for (const c of arr(p.corrigir).slice(0, 10)) corrigir(P.fatos, c);
+    if (!P.fatos.length && !P.apelidos.length) delete m.pessoas[tmNorm(P.nome)];
+  }
+  const g = j.grupo && typeof j.grupo === 'object' ? j.grupo : {};
+  for (const f of arr(g.novos).slice(0, 12)) add(m.grupo, f);
+  for (const c of arr(g.corrigir).slice(0, 10)) corrigir(m.grupo, c);
+  return n;
+}
+
+/* ---------- limites: ~40 por pessoa, ~60 da turma; passou, a IA resume (sem chave: saem os mais antigos) ---------- */
+function tmPassou(m) {
+  const l = [];
+  if (m.grupo.length > tmCfg.maxGrupo) l.push({ k: '', nome: 'a turma' });
+  for (const [k, p] of Object.entries(m.pessoas)) if (p.fatos.length > tmCfg.maxPessoa) l.push({ k, nome: p.nome });
+  return l;
+}
+function tmCortar(lista, max) { lista.sort((a, b) => a.quando - b.quando); lista.splice(0, Math.max(0, lista.length - max)); }
+function tmLimites() {
+  let m = null;
+  try { m = tmLimpar(JSON.parse(localStorage.getItem(TM_LS_MEM) || 'null')); } catch { return; }
+  const l = tmPassou(m);
+  if (!l.length) return;
+  const muito = l.some(x => (x.k ? m.pessoas[x.k].fatos.length > tmCfg.maxPessoa * 1.5 : m.grupo.length > tmCfg.maxGrupo * 1.5));
+  if (tomasChave() && Date.now() >= tomasIAPausa && !muito) { tmCondensar(); return; }
+  for (const x of l) tmCortar(x.k ? m.pessoas[x.k].fatos : m.grupo, x.k ? tmCfg.maxPessoa : tmCfg.maxGrupo);
+  try { localStorage.setItem(TM_LS_MEM, JSON.stringify(m)); } catch {}
+}
+async function tmCondensar() {
+  if (tmCondensando) return;
+  tmCondensando = true;
+  try {
+    for (const x of tmPassou(tmCarregar())) {
+      const m = tmCarregar(), lista = x.k ? (m.pessoas[x.k] || {}).fatos : m.grupo;
+      if (!lista) continue;
+      const max = x.k ? tmCfg.maxPessoa : tmCfg.maxGrupo, alvo = x.k ? tmCfg.alvoPessoa : tmCfg.alvoGrupo;
+      if (lista.length <= max) continue;
+      let novos = null;
+      try {
+        const j = tomasJSON(await tomasIA([{ text: 'Fatos guardados sobre ' + x.nome + ':\n' + lista.map(f => '- ' + f.t).join('\n') +
+          '\n\nResuma e condense em no máximo ' + alvo + ' fatos curtos: junte os repetidos ou parecidos, tire o que for passageiro ou pouco ' +
+          'útil e mantenha o mais marcante. Não invente nada que não esteja na lista. Devolva só JSON: {"fatos":["..."]}' }],
+          { sistema: 'Você organiza a memória de um bot amigo de uma turma. Responda só com JSON.', json: true, temp: 0.2, tokens: 2048, tempo: 20000 }));
+        if (j && Array.isArray(j.fatos)) novos = j.fatos.map(f => tmFato(f)).filter(Boolean).slice(0, alvo);
+      } catch (e) { console.warn('Tomás (memória, resumo):', e && e.message); }
+      const m2 = tmCarregar(), l2 = x.k ? (m2.pessoas[x.k] || {}).fatos : m2.grupo;
+      if (!l2) continue;
+      if (novos && novos.length >= Math.min(3, alvo)) {
+        const velhos = new Map(lista.map(f => [f.t, f.quando]));
+        const extra = l2.filter(f => !velhos.has(f.t));   // chegaram enquanto a IA resumia: ficam
+        const fim = [];
+        for (const f of novos) tmPor(fim, { t: f.t, quando: velhos.get(f.t) || Date.now() });
+        for (const f of extra) tmPor(fim, f);
+        l2.splice(0, l2.length, ...fim);
+      }
+      if (l2.length > max) tmCortar(l2, max);
+      try { localStorage.setItem(TM_LS_MEM, JSON.stringify(m2)); } catch {}
+    }
+  } finally { tmCondensando = false; tmPainelMem(); }
+}
+
+/* ---------- ganchos: chat, fim de partida e voz ---------- */
+tomasChat = (orig => function (e, d) {
+  try {
+    if (tomas && !e.bot && typeof d.text === 'string' && d.text.trim()) {
+      if (tmComando(e, d)) {
+        tomas.hist.push({ quem: e.nome || 'Alguém', texto: d.text.slice(0, 500) });
+        if (tomas.hist.length > 20) tomas.hist.shift();
+        return;
+      }
+      tmBuf.push({ quem: e.nome || 'Alguém', texto: d.text.slice(0, 500) });
+      if (tmBuf.length > tmCfg.maxBuf) tmBuf.shift();
+      if (++tmBufN >= tmCfg.chatN && tomasChave() && !tmOcupado) tmAprender('chat');
+    }
+  } catch (err) { console.warn('Tomás (memória):', err); }
+  return orig.apply(this, arguments);
+})(tomasChat);
+tomasFalar = (orig => function (txt) {
+  const r = orig.apply(this, arguments);
+  if (r && tomas && tomas.hist.length) { const u = tomas.hist[tomas.hist.length - 1]; if (u.quem === TOMAS_NOME) { tmBuf.push({ quem: TOMAS_NOME, texto: u.texto }); if (tmBuf.length > tmCfg.maxBuf) tmBuf.shift(); } }
+  return r;
+})(tomasFalar);
+function tmFimJogo(txt) {
+  tmEventos.push(String(txt).slice(0, 400));
+  if (tmEventos.length > 10) tmEventos.shift();
+  if (tomasChave()) setTimeout(() => tmAprender('jogo'), 1500);
+}
+tomasUnoComentar = (orig => function (prev, s) {
+  try {
+    if (prev && s && prev.host === s.host && prev.phase === 'play' && s.phase === 'end' && s.winner) {
+      const v = s.players.find(p => p.id === s.winner);
+      tmFimJogo('CroingUNO: ' + (v ? v.name : 'alguém') + ' venceu. Mesa: ' + s.players.map(p => p.name + ' (' + p.count + ' cartas na mão)').join(', ') + '.' +
+        (s.log ? ' Último lance: ' + String(s.log).slice(0, 160) : ''));
+    }
+  } catch {}
+  return orig.apply(this, arguments);
+})(tomasUnoComentar);
+tomasCchComentar = (orig => function (prev, s) {
+  try {
+    if (prev && s && prev.host === s.host && prev.fase === 'jogo' && s.fase === 'fim') {
+      const camp = s.jogadores.filter(p => s.campeoes.includes(p.id)).map(p => p.nome);
+      tmFimJogo('Croinga contra a Humanidade: ' + (camp.length ? camp.join(' e ') + ' ganhou' : 'acabou sem campeão') + '. Placar: ' +
+        s.jogadores.map(p => p.nome + ' ' + p.pts).join(', ') + '.');
+    }
+  } catch {}
+  return orig.apply(this, arguments);
+})(tomasCchComentar);
+tomasGartPensar = (orig => function (prev) {
+  try {
+    const G = tomas && tomas.gart, s = G && G.s;
+    if (prev && s && prev.fase !== 'fim' && prev.fase !== 'lobby' && s.fase === 'fim' && s.motivo !== 'poucos') {
+      const camp = s.jogadores.filter(p => s.campeoes.includes(p.id)).map(p => p.nome);
+      tmFimJogo('CroinGART (desenho): ' + (camp.length ? camp.join(' e ') + ' ganhou' : 'acabou sem campeão') + '. Placar: ' +
+        s.jogadores.map(p => p.nome + ' ' + p.pts).join(', ') + '.');
+    }
+  } catch {}
+  return orig.apply(this, arguments);
+})(tomasGartPensar);
+// voz: junta as transcrições de entrada (Live) e os trechos do modo alternativo; aprende a cada ~3 min de conversa
+function tmVozFechar() {
+  if (!tmVoz.atual.trim()) { tmVoz.atual = ''; return; }
+  const quem = [...tmVoz.agora || []].join(', ');
+  tmVoz.linhas.push((quem ? '(' + quem + ') ' : '') + tmVoz.atual.trim().slice(0, 600));
+  tmVoz.atual = ''; tmVoz.agora = null;
+  if (tmVoz.linhas.length > tmCfg.maxBuf) tmVoz.linhas.shift();
+}
+function tmVozQuem(T) {
+  const agora = Date.now(), l = [];
+  for (const [pid, f] of T.fontes) if (f && agora - (f.ult || 0) < 4000) { const n = tvNome(pid); if (n) l.push(n); }
+  return l;
+}
+tvOuviu = (orig => function (T, txt) {
+  try {
+    if (tv === T && typeof txt === 'string' && txt) {
+      const agora = Date.now();
+      if (tmVoz.atual && agora - tmVoz.ult > 3000) tmVozFechar();
+      if (!tmVoz.desde) tmVoz.desde = agora;
+      tmVoz.ult = agora;
+      tmVoz.atual += txt;
+      const q = tmVozQuem(T);
+      tmVoz.agora = tmVoz.agora || new Set();
+      for (const n of q) { tmVoz.agora.add(n); tmVoz.quem.add(n); }
+      if (tmVoz.atual.length > 500) tmVozFechar();
+    }
+  } catch {}
+  return orig.apply(this, arguments);
+})(tvOuviu);
+tvHist = (orig => function (T, quem, texto) {
+  try {
+    if (tv === T && texto) {
+      if (quem === TOMAS_NOME) { tmVozFechar(); if (tmVoz.linhas.length) tmVoz.linhas.push('Tomás (o bot): ' + String(texto).slice(0, 300)); }
+      else {
+        tmVozFechar();
+        if (!tmVoz.desde) tmVoz.desde = Date.now();
+        tmVoz.linhas.push(cleanName(quem) + ': ' + String(texto).slice(0, 400));
+        for (const n of String(quem).split(' e ')) if (cleanName(n)) tmVoz.quem.add(cleanName(n));
+        if (tmVoz.linhas.length > tmCfg.maxBuf) tmVoz.linhas.shift();
+      }
+    }
+  } catch {}
+  return orig.apply(this, arguments);
+})(tvHist);
+setInterval(() => {
+  try {
+    if (tmVoz.atual && Date.now() - tmVoz.ult > 3000) tmVozFechar();
+    if (tmVoz.desde && tmVoz.linhas.some(l => !l.startsWith('Tomás (o bot)')) && Date.now() - tmVoz.desde >= tmCfg.voz && tomasChave() && !tmOcupado) tmAprender('voz');
+  } catch {}
+}, 1000);
+// ao desligar o Tomás, aproveita o que já foi conversado
+tomasDesligar = (orig => function () {
+  try { if (tomasChave() && (tmBuf.filter(x => x.quem !== TOMAS_NOME).length >= 5 || tmVoz.linhas.length || tmVoz.atual || tmEventos.length)) tmAprender('fim'); } catch {}
+  return orig.apply(this, arguments);
+})(tomasDesligar);
+
+/* ---------- voz: personalidade + jeito de falar + memória no system prompt do Live; opções de fala natural ---------- */
+tvInstrucao = (orig => function (T) {
+  let s = String(orig.apply(this, arguments));
+  if (s.startsWith(TOMAS_PERSONA)) s = tomasPersona() + s.slice(TOMAS_PERSONA.length);
+  const b = tmBloco(tmNomesSala()).trim();
+  return s + '\n\nJEITO DE FALAR (vale para toda fala sua): ' + tvJeito() + (b ? '\n\n' + b : '');
+})(tvInstrucao);
+// o que cada modelo aceita (doc do Live): languageCode nos 3.8/4/Live 1; diálogo afetivo e áudio proativo só nos 2.5 nativos.
+// No 3.8 o áudio proativo já vem sempre ligado (mandar false dá erro), então não manda nada.
+function tvFalaCaps(modelo) {
+  const m = String(modelo || '');
+  if (/^gemini-(live-1|4-live|3\.8-live)/.test(m)) return { lang: true };
+  if (/^gemini-2\.5-flash.*native-audio/.test(m)) return { afetivo: true, proativo: true };
+  return {};
+}
+let tvFalaRuim = new Set();
+try { tvFalaRuim = new Set(JSON.parse(tomasLer(TM_LS_FALARUIM) || '[]').filter(x => typeof x === 'string')); } catch {}
+function tvFalaExtras(setup, modelo) {
+  const usados = [];
+  if (tvFalaRuim.has(modelo)) return usados;
+  const c = tvFalaCaps(modelo), gc = setup.generationConfig || (setup.generationConfig = {});
+  if (c.lang) { gc.speechConfig = gc.speechConfig || {}; gc.speechConfig.languageCode = 'pt-BR'; usados.push('languageCode'); }
+  if (c.afetivo) { gc.enableAffectiveDialog = true; usados.push('enableAffectiveDialog'); }
+  if (c.proativo) { setup.proactivity = { proactiveAudio: true }; usados.push('proactivity'); }
+  return usados;
+}
+function tvFalaRecusou(modelo) {
+  tvFalaRuim.add(modelo);
+  tomasGravar(TM_LS_FALARUIM, JSON.stringify([...tvFalaRuim]));
+  console.warn('Tomás (voz): o modelo ' + modelo + ' recusou as opções de fala natural; seguindo sem elas.');
+}
+const TV_RE_RECUSA = /invalid|unknown name|cannot find field|unrecognized|unsupported|not supported|language.?code|affective|proactiv|speech.?config/i;
+tvSetup = (orig => function (T, modelo) {
+  const s = orig.apply(this, arguments);
+  T.tmExtras = tvFalaExtras(s, modelo);
+  return s;
+})(tvSetup);
+tvLiveFechou = (orig => function (T, estava, code, reason) {
+  const r = String(reason || '');
+  if (!estava && tv === T && T.tmExtras && T.tmExtras.length && !/not found|quota|exhausted|429|api.?key|permission|unauthori|forbidden/i.test(r) &&
+      (code === 1007 || TV_RE_RECUSA.test(r))) {
+    tvFalaRecusou(T.modelo);
+    T.tmExtras = [];
+    tvLiveAbrir(T);
+    return;
+  }
+  return orig.apply(this, arguments);
+})(tvLiveFechou);
+// TTS (modo alternativo e teste): os 3.8 recebem o estilo em speech_metadata; os mais antigos, como instrução curta no texto
+const tvTtsSemEstiloSet = new Set();
+function tvTtsParte(texto, modelo) {
+  if (tvTtsSemEstiloSet.has(modelo)) return { text: texto };
+  if (/3\.8/.test(modelo)) return { text: texto, speech_metadata: { style: tvEstiloCurto() } };
+  return { text: 'Diga isto (' + tvEstiloCurto() + '): ' + texto };
+}
+function tvTtsSemEstilo(modelo) {
+  if (tvTtsSemEstiloSet.has(modelo)) return false;
+  tvTtsSemEstiloSet.add(modelo);
+  return true;
+}
+
+/* ---------- ▶ Testar voz: uma frase curta com a voz atual (Live; se não der, TTS), tocada só aqui no PC do ADM ---------- */
+const TV_FRASES_TESTE = ['E aí, galera! Aqui é o Tomás, testando a voz nova. Tô parecendo gente ou locutor de rádio?',
+  'Fala, pessoal! Tomás na área, tipo, só testando o som aqui, tá me ouvindo de boa?',
+  'Opa! É o Tomás, mano. Testando, testando... e aí, ficou natural ou ficou estranho?'];
+let tvTesteSt = '', tvTesteUlt = null, tvTesteOn = false;
+function tvTesteLive(frase) {
+  return new Promise((ok, falha) => {
+    const chave = tomasChave();
+    if (!chave) { falha(new Error('sem chave')); return; }
+    const modelo = TV_LIVE[tv ? tv.modeloI : 0] || TV_LIVE[0];
+    let ws, fim = false, extras = [];
+    const partes = [];
+    const acabar = (erro, val) => {
+      if (fim) return;
+      fim = true;
+      clearTimeout(prazo);
+      try { ws.close(1000); } catch {}
+      if (erro) falha(erro); else ok(val);
+    };
+    const prazo = setTimeout(() => acabar(new Error('tempo esgotado')), 15000);
+    try { ws = new WebSocket(TV_WS + '?key=' + encodeURIComponent(chave)); } catch (e) { acabar(e); return; }
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = () => {
+      const setup = {
+        model: 'models/' + modelo,
+        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: tvVoz() } } } },
+        systemInstruction: { parts: [{ text: tomasPersona() + '\n\nJEITO DE FALAR: ' + tvJeito() + '\n\nAgora é só um TESTE DE VOZ: fale em voz alta, ' +
+          'em português do Brasil, a frase que pedirem, do seu jeito natural, sem acrescentar nada.' }] },
+      };
+      extras = tvFalaExtras(setup, modelo);
+      try { ws.send(JSON.stringify({ setup })); } catch (e) { acabar(e); }
+    };
+    ws.onmessage = ev => {
+      const ler = t => {
+        let m;
+        try { m = JSON.parse(t); } catch { return; }
+        if (!m || typeof m !== 'object') return;
+        if (m.setupComplete) {
+          try { ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: 'Fale isto em voz alta, do seu jeito: "' + frase + '"' }] }], turnComplete: true } })); }
+          catch (e) { acabar(e); }
+        }
+        const sc = m.serverContent;
+        if (!sc) return;
+        for (const p of (sc.modelTurn && Array.isArray(sc.modelTurn.parts) ? sc.modelTurn.parts : [])) {
+          const d = p && p.inlineData;
+          if (d && typeof d.data === 'string' && /^audio\//i.test(d.mimeType || 'audio/pcm')) partes.push(tvPcmDe(tvDeB64(d.data), d.mimeType));
+        }
+        if (sc.turnComplete || sc.generationComplete) {
+          if (!partes.length) { acabar(new Error('sem áudio')); return; }
+          acabar(null, { pcm: tvJunta(partes.map(a => a.pcm)), rate: partes[0].rate });
+        }
+      };
+      const d = ev.data;
+      if (typeof d === 'string') ler(d);
+      else if (d instanceof ArrayBuffer) ler(new TextDecoder().decode(d));
+      else if (d && typeof d.text === 'function') d.text().then(ler);
+    };
+    ws.onerror = () => {};
+    ws.onclose = ev => {
+      if (fim) return;
+      const r = String(ev && ev.reason || '');
+      if (extras.length && !/not found|quota|exhausted|429/i.test(r) && (ev.code === 1007 || TV_RE_RECUSA.test(r))) tvFalaRecusou(modelo);
+      acabar(new Error('Live fechou: ' + (r || ev.code)));
+    };
+  });
+}
+async function tvTestarVoz() {
+  if (tvTesteOn) return tvTesteUlt;
+  if (!tomasChave()) { tvTesteSt = 'Precisa da chave da IA para testar a voz.'; tvPainel(); return null; }
+  tvTesteOn = true;
+  const voz = tvVoz(), frase = tomasUm(TV_FRASES_TESTE);
+  tvTesteSt = 'Gerando a voz ' + voz + '…';
+  tvPainel();
+  const ctx = vozCtxGet();
+  if (ctx) ctx.resume().catch(() => {});
+  let a = null, via = '';
+  try {
+    if (!tvLiveRuim) { try { a = await tvTesteLive(frase); via = 'Live'; } catch (e) { console.warn('Tomás (teste de voz, Live):', e && e.message); } }
+    if (!a) { a = await tvTTS(frase); via = 'TTS'; }
+    if (!ctx) throw new Error('sem áudio');
+    const f = new Float32Array(a.pcm.length);
+    for (let i = 0; i < f.length; i++) f[i] = a.pcm[i] / 32768;
+    const b = ctx.createBuffer(1, Math.max(1, f.length), a.rate);
+    b.copyToChannel(f, 0);
+    const s = ctx.createBufferSource();
+    s.buffer = b;
+    s.connect(ctx.destination);
+    s.start();
+    tvTesteUlt = { via, voz, seg: b.duration, frase, quando: Date.now() };
+    tvTesteSt = '▶ ' + voz + ' (via ' + via + ', ' + b.duration.toFixed(1).replace('.', ',') + ' s): "' + frase + '"';
+  } catch (e) {
+    const m = String(e && e.message || e);
+    tvTesteSt = /429|quota|descansando/i.test(m) ? 'A cota da IA acabou (429). Tente de novo mais tarde.' : 'Não deu para testar a voz (' + m.slice(0, 80) + ').';
+    tvTesteUlt = null;
+  } finally { tvTesteOn = false; tvPainel(); }
+  return tvTesteUlt;
+}
+// persona/jeito novos valem na próxima sessão do Live: fecha a atual (reabre sozinha quando falarem)
+function tvRecomecar() { if (tv && tv.ws) { tv.handle = null; tvLiveFechar(tv); tvPainel(); } }
+
+/* ---------- painel do ADM: 🎭 Personalidade, 🗣️ Jeito de falar e 🧠 Memória ---------- */
+function tmEl(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function tmBtn(txt, id, fn, cls) { const b = tmEl('button', 'btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); return b; }
+function tmCaixaTexto(o) {
+  const box = tmEl('details', 'tm-box');
+  box.id = o.id;
+  box.append(tmEl('summary', '', o.titulo));
+  const ta = tmEl('textarea', 'tm-ta');
+  ta.id = o.id + '-txt';
+  ta.rows = o.linhas || 5;
+  ta.maxLength = 4000;
+  ta.spellcheck = false;
+  ta.value = o.ler();
+  const st = tmEl('p', 'tomas-st');
+  st.id = o.id + '-st';
+  const pinta = () => { st.textContent = o.salvo() ? 'Personalizado (salvo só neste PC).' : 'Padrão.'; };
+  const linha = tmEl('div', 'tm-linha');
+  linha.append(
+    tmBtn('Salvar', o.id + '-ok', () => {
+      const v = ta.value.replace(/\r/g, '').trim();
+      tomasGravar(o.chave, v && v !== o.padrao ? v : '');
+      ta.value = o.ler(); pinta(); o.mudou(); toast(o.toast);
+    }),
+    tmBtn('Voltar ao padrão', o.id + '-padrao', () => { tomasGravar(o.chave, ''); ta.value = o.padrao; pinta(); o.mudou(); toast(o.toastPadrao); }),
+    ...(o.extra || []));
+  box.append(ta, linha, st);
+  if (o.dica) box.append(tmEl('p', 'adm-dica', o.dica));
+  pinta();
+  return box;
+}
+function tmPersonaBox() {
+  return tmCaixaTexto({
+    id: 'tm-persona', titulo: '🎭 Personalidade', chave: TM_LS_PERSONA, padrao: TOMAS_PERSONA, linhas: 7,
+    ler: tomasPersona, salvo: () => !!tomasLer(TM_LS_PERSONA).trim(), mudou: tvRecomecar,
+    toast: '🎭 Personalidade do Tomás salva.', toastPadrao: '🎭 Personalidade de volta ao padrão.',
+    dica: 'Vale para o chat, os jogos com IA e a voz (no canal de voz, na próxima vez que ele abrir a conversa).',
+  });
+}
+tvBloco = (orig => function () {
+  const box = orig.apply(this, arguments);
+  try {
+    const teste = tmBtn('▶ Testar voz', 'tv-testar', () => tvTestarVoz());
+    const jeito = tmCaixaTexto({
+      id: 'tv-jeito', titulo: '🗣️ Jeito de falar', chave: TM_LS_JEITO, padrao: TM_JEITO_PADRAO, linhas: 4,
+      ler: tvJeito, salvo: () => !!tomasLer(TM_LS_JEITO).trim(), mudou: tvRecomecar,
+      toast: '🗣️ Jeito de falar salvo.', toastPadrao: '🗣️ Jeito de falar de volta ao padrão.',
+    });
+    const st = tmEl('p', 'tomas-st tv-teste-st');
+    st.id = 'tv-teste-st';
+    st.setAttribute('role', 'status');
+    const linhaTeste = tmEl('div', 'tm-linha');
+    linhaTeste.append(teste);
+    box.insertBefore(jeito, box.querySelector('#tv-aviso'));
+    box.insertBefore(linhaTeste, box.querySelector('#tv-aviso'));
+    box.insertBefore(st, box.querySelector('#tv-aviso'));
+  } catch (e) { console.warn(e); }
+  return box;
+})(tvBloco);
+tvPainel = (orig => function () {
+  const r = orig.apply(this, arguments);
+  const b = $('tv-testar'), st = $('tv-teste-st');
+  if (b) { b.disabled = tvTesteOn || !tomasChave(); b.textContent = tvTesteOn ? '⏳ Testando…' : '▶ Testar voz'; }
+  if (st) { st.textContent = tvTesteSt; st.hidden = !tvTesteSt; }
+  return r;
+})(tvPainel);
+
+function tmMemBox() {
+  const box = tmEl('details', 'tm-box tm-mem');
+  box.id = 'tm-mem';
+  const sum = tmEl('summary', '', '🧠 Memória ');
+  const n = tmEl('span', 'tm-n');
+  n.id = 'tm-mem-n';
+  sum.append(n);
+  const st = tmEl('p', 'tomas-st');
+  st.id = 'tm-mem-st';
+  const lista = tmEl('div', 'tm-lista');
+  lista.id = 'tm-lista';
+  const add = tmEl('div', 'tm-add');
+  const quem = tmEl('select');
+  quem.id = 'tm-add-quem';
+  quem.setAttribute('aria-label', 'De quem é o fato');
+  const nome = tmEl('input');
+  nome.id = 'tm-add-nome'; nome.placeholder = 'Nome da pessoa'; nome.maxLength = 24; nome.hidden = true;
+  const txt = tmEl('input');
+  txt.id = 'tm-add-txt'; txt.placeholder = 'Novo fato (ex.: é corintiano)'; txt.maxLength = tmCfg.maxFato;
+  quem.addEventListener('change', () => { nome.hidden = quem.value !== '+'; if (!nome.hidden) nome.focus(); });
+  const ok = tmBtn('Adicionar fato', 'tm-add-ok', () => {
+    const t = tmTexto(txt.value);
+    if (!t) { txt.focus(); return; }
+    if (tmSensivel(t)) { toast('🧠 Isso parece dado pessoal (senha, documento, endereço, telefone ou cartão): não guardo.'); return; }
+    const m = tmCarregar();
+    let lista = m.grupo;
+    if (quem.value === '+') {
+      const nn = cleanName(nome.value);
+      if (!nn || tmSensivel(nn)) { nome.focus(); return; }
+      lista = tmPessoa(m, nn).fatos;
+    } else if (quem.value) lista = (m.pessoas[quem.value] || tmPessoa(m, quem.value)).fatos;
+    if (!tmPor(lista, { t, quando: Date.now() })) { toast('🧠 Esse fato já está na memória.'); return; }
+    const nn = cleanName(nome.value);
+    txt.value = ''; nome.value = '';
+    tmSalvar(m);
+    if (quem.value === '+') { quem.value = tmAchar(tmCarregar(), nn) || ''; nome.hidden = true; }
+  });
+  txt.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); ok.click(); } });
+  add.append(quem, nome, txt, ok);
+  const arq = tmEl('input');
+  arq.type = 'file'; arq.accept = '.json,application/json'; arq.id = 'tm-arquivo'; arq.hidden = true;
+  arq.addEventListener('change', async () => {
+    const f = arq.files && arq.files[0];
+    arq.value = '';
+    if (!f) return;
+    try {
+      if (f.size > 2e6) throw new Error('grande demais');
+      const o = JSON.parse(await f.text());
+      const novo = tmLimpar(o), m = tmCarregar();
+      let k = 0;
+      for (const x of novo.grupo) if (tmPor(m.grupo, x)) k++;
+      for (const p of Object.values(novo.pessoas)) {
+        const P = tmPessoa(m, p.nome);
+        for (const a of p.apelidos) tmApelido(P, a);
+        for (const x of p.fatos) if (tmPor(P.fatos, x)) k++;
+      }
+      tmSalvar(m);
+      toast('🧠 Memória importada: ' + k + (k === 1 ? ' fato novo.' : ' fatos novos.'));
+    } catch (e) { toast('🧠 Esse arquivo não é uma memória do Tomás válida.'); }
+  });
+  const acoes = tmEl('div', 'tm-acoes');
+  const conf = tmEl('div', 'tm-conf');
+  conf.id = 'tm-conf'; conf.hidden = true;
+  conf.append(tmEl('span', '', 'Apagar TODA a memória do Tomás?'),
+    tmBtn('Sim, apagar', 'tm-apagar-sim', () => { tomasGravar(TM_LS_MEM, ''); tmBuf = []; tmVoz.linhas = []; tmVoz.atual = ''; tmEventos = []; conf.hidden = true; tmPainelMem(); toast('🧠 Memória apagada.'); }, 'tm-perigo'),
+    tmBtn('Cancelar', 'tm-apagar-nao', () => { conf.hidden = true; }));
+  acoes.append(
+    tmBtn('⬇ Exportar', 'tm-exportar', tmExportar),
+    tmBtn('⬆ Importar', 'tm-importar', () => arq.click()),
+    tmBtn('🗑 Apagar tudo', 'tm-apagar', () => { conf.hidden = false; }, 'tm-perigo'), arq);
+  box.append(sum, st, lista, add, acoes, conf,
+    tmEl('p', 'adm-dica', 'Fica só neste PC. Na sala: "Tomás, lembra que…" grava na hora e "Tomás, esquece…" apaga. Com a chave da IA ele também aprende sozinho com o chat, a voz e as partidas.'));
+  box.addEventListener('toggle', () => { if (box.open) tmPainelMem(true); });
+  return box;
+}
+function tmExportar() {
+  const m = tmCarregar();
+  const dados = Object.assign({ app: 'telinha-tomas-memoria', versao: 1, exportado: new Date().toISOString() }, m);
+  const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'tomas-memoria-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function tmQuando(ms) { const d = new Date(ms); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+function tmFatoLi(lista, f, salvar) {
+  const li = tmEl('li', 'tm-fato');
+  const sp = tmEl('span', 'tm-t', f.t);
+  sp.title = 'Anotado em ' + tmQuando(f.quando);
+  const ed = tmBtn('✏️', '', () => {
+    const inp = tmEl('input', 'tm-ed');
+    inp.value = f.t; inp.maxLength = tmCfg.maxFato;
+    inp.setAttribute('aria-label', 'Editar fato');
+    let feito = false;
+    const fim = gravar => {
+      if (feito) return;
+      feito = true;
+      const v = tmTexto(inp.value);
+      if (gravar && v && v !== f.t) {
+        if (tmSensivel(v)) { toast('🧠 Isso parece dado pessoal: não guardo.'); tmPainelMem(true); return; }
+        salvar(l => { const i = l.findIndex(x => x.t === f.t); if (i >= 0) l[i] = { t: v, quando: Date.now() }; });
+      } else tmPainelMem(true);
+    };
+    inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); fim(true); } else if (ev.key === 'Escape') { ev.preventDefault(); fim(false); } });
+    inp.addEventListener('blur', () => fim(true));
+    sp.replaceWith(inp);
+    inp.focus();
+  }, 'tm-mini');
+  ed.title = 'Editar'; ed.setAttribute('aria-label', 'Editar fato');
+  const del = tmBtn('🗑', '', () => salvar(l => { const i = l.findIndex(x => x.t === f.t); if (i >= 0) l.splice(i, 1); }), 'tm-mini');
+  del.title = 'Apagar'; del.setAttribute('aria-label', 'Apagar fato');
+  li.append(sp, ed, del);
+  return li;
+}
+function tmPainelMem(forcar) {
+  const lista = $('tm-lista');
+  if (!lista) return;
+  const box = $('tm-mem');
+  const m = tmCarregar(), total = tmTotal(m), np = Object.keys(m.pessoas).length;
+  const n = $('tm-mem-n');
+  if (n) n.textContent = '(' + total + (total === 1 ? ' fato' : ' fatos') + (np ? ', ' + np + (np === 1 ? ' pessoa' : ' pessoas') : '') + ')';
+  const st = $('tm-mem-st');
+  if (st) st.textContent = (tomasChave() ? 'Aprende sozinho (chat, voz e partidas).' : 'Sem a chave da IA: só aprende com "Tomás, lembra que…".') +
+    (tmUlt ? ' Última vez: ' + (tmUlt.n === 1 ? '1 coisa' : tmUlt.n + ' coisas') + ' (' + ({ chat: 'chat', voz: 'voz', jogo: 'partida', lembra: 'lembra que', fim: 'fim da sessão' }[tmUlt.fonte] || tmUlt.fonte) + ') às ' +
+      new Date(tmUlt.quando).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.' : '');
+  if (!forcar && (!box || !box.open)) return;
+  if (!forcar && lista.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;   // não atrapalha quem está editando
+  const grava = (k, fn) => { const m2 = tmCarregar(); const alvo = k === null ? m2.grupo : (m2.pessoas[k] || {}).fatos; if (alvo) { fn(alvo); tmSalvar(m2); } };
+  const sec = (titulo, k, fatos, extra) => {
+    const d = tmEl('div', 'tm-pessoa');
+    const cab = tmEl('div', 'tm-cab');
+    cab.append(titulo, ...(extra || []));
+    const ul = tmEl('ul', 'tm-fatos');
+    for (const f of fatos) ul.append(tmFatoLi(fatos, f, fn => grava(k, fn)));
+    if (!fatos.length) ul.append(tmEl('li', 'tm-vazio', 'nada ainda'));
+    d.append(cab, ul);
+    return d;
+  };
+  const filhos = [];
+  const gt = tmEl('b', '', '👥 Galera');
+  filhos.push(sec(gt, null, m.grupo));
+  for (const [k, p] of Object.entries(m.pessoas).sort((a, b) => a[1].nome.localeCompare(b[1].nome, 'pt-BR'))) {
+    const t = tmEl('b', '', p.nome);
+    const ap = tmEl('small', 'tm-ap', p.apelidos.length ? 'apelidos: ' + p.apelidos.join(', ') : '');
+    const ed = tmBtn('✏️', '', () => {
+      const inp = tmEl('input', 'tm-ed');
+      inp.value = [p.nome, ...p.apelidos].join(', ');
+      inp.setAttribute('aria-label', 'Nome e apelidos, separados por vírgula');
+      inp.title = 'Nome, apelido, apelido…';
+      let feito = false;
+      const fim = gravar => {
+        if (feito) return;
+        feito = true;
+        const partes = inp.value.split(',').map(cleanName).filter(Boolean);
+        if (gravar && partes.length) {
+          const m2 = tmCarregar(), P = m2.pessoas[k];
+          if (P) {
+            delete m2.pessoas[k];
+            const novoK = tmNorm(partes[0]);
+            const D = m2.pessoas[novoK] || { nome: partes[0], apelidos: [], fatos: [] };
+            D.nome = partes[0];
+            D.apelidos = D === P ? [] : D.apelidos;
+            for (const a of partes.slice(1)) tmApelido(D, a);
+            for (const f of P.fatos) tmPor(D.fatos, f);
+            if (novoK) m2.pessoas[novoK] = D;
+            tmSalvar(m2);
+            return;
+          }
+        }
+        tmPainelMem(true);
+      };
+      inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); fim(true); } else if (ev.key === 'Escape') { ev.preventDefault(); fim(false); } });
+      inp.addEventListener('blur', () => fim(true));
+      t.replaceWith(inp); ap.remove();
+      inp.focus();
+    }, 'tm-mini');
+    ed.title = 'Editar nome e apelidos'; ed.setAttribute('aria-label', 'Editar nome e apelidos de ' + p.nome);
+    const del = tmBtn('🗑', '', () => {
+      const c = tmEl('span', 'tm-conf-mini');
+      c.append(tmEl('span', '', 'Apagar ' + p.nome + '?'),
+        tmBtn('Sim', '', () => { const m2 = tmCarregar(); delete m2.pessoas[k]; tmSalvar(m2); }, 'tm-mini tm-perigo'),
+        tmBtn('Não', '', () => tmPainelMem(true), 'tm-mini'));
+      del.parentNode.replaceChildren(c);
+    }, 'tm-mini');
+    del.title = 'Apagar a pessoa'; del.setAttribute('aria-label', 'Apagar ' + p.nome + ' da memória');
+    const bts = tmEl('span', 'tm-bts');
+    bts.append(ed, del);
+    filhos.push(sec(t, k, p.fatos, [ap, bts]));
+  }
+  lista.replaceChildren(...filhos);
+  const sel = $('tm-add-quem');
+  if (sel) {
+    const v = sel.value;
+    sel.replaceChildren();
+    const o = (val, txt) => { const x = tmEl('option', '', txt); x.value = val; sel.append(x); };
+    o('', '👥 Galera');
+    const sala = new Set();
+    for (const [k, p] of Object.entries(m.pessoas).sort((a, b) => a[1].nome.localeCompare(b[1].nome, 'pt-BR'))) { o(k, p.nome); sala.add(k); }
+    for (const nn of tmNomesSala()) { const k = tmAchar(m, nn) || tmNorm(nn); if (k && !sala.has(k)) { sala.add(k); o(nn, nn); } }
+    o('+', '➕ Outra pessoa…');
+    if ([...sel.options].some(x => x.value === v)) sel.value = v;
+    const nome = $('tm-add-nome');
+    if (nome) nome.hidden = sel.value !== '+';
+  }
+}
+tomasPainelSec = (orig => function () {
+  const sec = orig.apply(this, arguments);
+  try {
+    const dica = sec.querySelector(':scope > .adm-dica');
+    sec.insertBefore(tmPersonaBox(), dica);
+    sec.insertBefore(tmMemBox(), dica);
+    setTimeout(() => tmPainelMem(), 0);
+  } catch (e) { console.warn(e); }
+  return sec;
+})(tomasPainelSec);
+tomasPainelAtualizar = (orig => function () {
+  const r = orig.apply(this, arguments);
+  const st = $('tm-mem-st');
+  if (st) tmPainelMem();
+  return r;
+})(tomasPainelAtualizar);
 </script>
 </body>
 </html>
